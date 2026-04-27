@@ -31,10 +31,10 @@ Base mobile differentielle equipee de :
 
 | TP | Contenu | Duree estimee |
 |---|---|---|
-| [TP1 - Description URDF](TP1_description.md) | Creer `simplebot_description` | ~3h |
+| [TP1 - Description URDF](TP1_description.md) | Creer `simplebot_description` | ~4h |
 | [TP2 - Mockup ros2_control](TP2_mockup.md) | Tester sans materiel | ~2h |
-| [TP3 - Simulation Gazebo](TP3_gazebo.md) | Integrer Gazebo Harmonic | ~3h |
-| [TP4 - Hardware reel](TP4_hardware.md) | Deployer sur le robot | ~2h |
+| [TP3 - Simulation Gazebo](TP3_gazebo.md) | Integrer Gazebo Harmonic | ~4h |
+| [TP4 - Hardware reel](TP4_hardware.md) | Deployer sur le robot | ~4h |
 
 ## Aide
 

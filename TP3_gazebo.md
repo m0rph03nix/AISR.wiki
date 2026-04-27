@@ -1,4 +1,4 @@
-# TP3 - Simulation Gazebo Harmonic (~3h)
+# TP3 - Simulation Gazebo Harmonic (~4h)
 
 L'objectif est d'integrer le robot dans Gazebo Harmonic via `gz_ros2_control`.
 Les controleurs `ros2_control` des capteurs et des roues sont identiques au mode mockup :

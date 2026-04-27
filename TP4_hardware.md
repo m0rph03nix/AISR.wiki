@@ -1,4 +1,4 @@
-# TP4 - Hardware reel (~2h)
+# TP4 - Hardware reel (~4h)
 
 L'objectif est de deployer le meme systeme sur le robot physique. Le code des controllers
 et la configuration YAML sont **identiques** aux modes mockup et Gazebo.
