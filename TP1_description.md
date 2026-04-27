@@ -104,11 +104,12 @@ ros2 launch urdf_tutorial display.launch.py model:=$(ros2 pkg prefix simplebot_d
 
 ⚠️ `simplebot.urdf.xacro` doit exister (meme vide sauf les includes) pour cette commande.
 
-### 4. sensors.xacro - Capteurs Sharp en diagonale
+### 4. sensors.xacro - Capteurs Sharp
 
-Creer `urdf/sensors.xacro` avec deux frames Sharp :
-- `sharp_left_frame`  : montagea l'avant-gauche, oriente a +45 degres (rpy="0 0 0.7854")
-- `sharp_right_frame` : monte a l'avant-droit, oriente a -45 degres (rpy="0 0 -0.7854")
+Creer `urdf/sensors.xacro` avec trois frames Sharp :
+- `sharp_left_frame`   : avant-gauche, oriente a +45 deg (rpy="0 0 0.7854")
+- `sharp_right_frame`  : avant-droit,  oriente a -45 deg (rpy="0 0 -0.7854")
+- `sharp_center_frame` : avant-centre, oriente droit devant (rpy="0 0 0")
 
 Le mesh STL du capteur est fourni par le paquet `rangingrob_description` :
 
@@ -176,7 +177,8 @@ robot_desc = xacro.process_file(xacro_file, mappings={'hardware_type': 'mockup'}
 ```
 
 📝 Faire une capture d'ecran de votre robot dans RViz avec les axes TF visibles.
-Verifier que les frames `sharp_left_frame` et `sharp_right_frame` sont bien en diagonale.
+Verifier que `sharp_left_frame` et `sharp_right_frame` sont en diagonale a 45 deg,
+et que `sharp_center_frame` pointe droit devant.
 
 ### 8. Verifier le modele
 

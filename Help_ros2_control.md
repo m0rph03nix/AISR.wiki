@@ -41,7 +41,7 @@ Lit les state interfaces de tous les joints et les publie sur `/joint_states`
 
 ### DiffDriveController
 
-- Souscrit a `~/cmd_vel` (`geometry_msgs/Twist`)
+- Souscrit a `~/cmd_vel` (`geometry_msgs/TwistStamped` en Jazzy)
 - Ecrit dans les command interfaces `velocity` des roues gauche et droite
 - Publie l'odometrie sur `~/odom` et la TF `odom -> base_footprint`
 
@@ -60,7 +60,7 @@ diff_drive_controller:
 - Lit la state interface `<sensor_name>/range`
 - Publie un `sensor_msgs/Range` sur `~/<sensor_name>`
 
-Un `RangeSensorBroadcaster` = un capteur. Pour deux capteurs, on declare deux instances
+Un `RangeSensorBroadcaster` = un capteur. Pour trois capteurs, on declare trois instances
 avec des noms differents dans `controllers.yaml`.
 
 ### ForwardCommandController (mockup uniquement)
@@ -106,21 +106,21 @@ et affiche l'erreur `Unable to parse the value of parameter robot_description as
 
 ---
 
-## Pourquoi Gazebo DiffDrive et non gz_ros2_control pour les roues ?
+## gz_ros2_control : Controller Manager embarque dans Gazebo
 
-Dans ce TP, la locomotion en simulation utilise le **plugin natif Gazebo** `gz-sim-diff-drive-system`
-plutot que `gz_ros2_control/GazeboSimSystem`. Les deux approches existent :
+En mode Gazebo, `gz_ros2_control` embarque le Controller Manager directement dans le
+processus Gazebo. Il n'y a **pas** de noeud `ros2_control_node` separe.
 
-| | Plugin Gazebo natif | gz_ros2_control |
+| | CM externe (`ros2_control_node`) | CM embarque (`gz_ros2_control`) |
 |---|---|---|
-| Configuration | URDF `<gazebo>` uniquement | Plugin + ros2_control block |
-| Controller ROS | Aucun (logique embarquee dans Gazebo) | DiffDriveController |
-| Coherence simu/reel | Partielle (locomotion bypass ros2_control) | Totale |
-| Complexite | Faible | Plus elevee |
+| Utilise dans | mockup, hardware | Gazebo Harmonic |
+| Demarrage controllers | `RegisterEventHandler(OnProcessStart(...))` | `TimerAction` (CM interne, pas de signal ROS) |
+| Plugin hardware requis | `SensorInterface` ou `SystemInterface` | `GazeboSimSystemInterface` uniquement |
+| cmd_vel, odom, joint_states | Via bridge ou topics directs | Publies directement par ros2_control (pas de bridge) |
 
-Pour un TP introductif, le plugin natif est plus simple et permet de se concentrer
-sur l'integration des capteurs. En production, `gz_ros2_control` donne une coherence
-totale entre simulation et hardware.
+⚠️ `gz_ros2_control` exige que **tous** les plugins hardware implementent
+`gz_ros2_control::GazeboSimSystemInterface`. Les plugins `SensorInterface` classiques
+(comme `GazeboSharpHardwareInterface`) sont incompatibles et causent une erreur au chargement.
 
 ---
 

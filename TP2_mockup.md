@@ -14,16 +14,38 @@ Avant de commencer : lire [Comprendre ros2_control](Help_ros2_control.md).
 - Avec `mock_sensor_commands=true`, cree une interface de commande miroir pour chaque capteur,
   permettant d'y ecrire des valeurs depuis l'exterieur
 
-```
-ros2 topic pub --> ForwardCommandController --> command interface
-                                                     |
-                                         (GenericSystem miroir)
-                                                     |
-                                              state interface
-                                                     |
-                                        RangeSensorBroadcaster
-                                                     |
-                                          /range_sensor_broadcaster_*/range
+```mermaid
+flowchart LR
+    PUB_VEL["ros2 topic pub\n/diff_drive_controller/cmd_vel\nTwistStamped"]
+    PUB_S["ros2 topic pub\n/forward_command_controller/commands\nFloat64MultiArray"]
+
+    subgraph CM["controller_manager"]
+        DDC["diff_drive_controller"]
+        FCC["ForwardCommandController"]
+        JSB["joint_state_broadcaster"]
+        RSB["RangeSensorBroadcaster ×3"]
+    end
+
+    subgraph GS["mock_components/GenericSystem"]
+        subgraph CI["command interfaces"]
+            WCI["wheel_joint/velocity ×2"]
+            SCI["sharp_*/range ×3"]
+        end
+        M(["miroir\nmock_sensor_commands=true"])
+        subgraph SI["state interfaces"]
+            WSI["wheel_joint/velocity\nwheel_joint/position ×2"]
+            SSI["sharp_*/range ×3"]
+        end
+        WCI & SCI --> M --> WSI & SSI
+    end
+
+    OUT_J["/joint_states"]
+    OUT_R["/range_sensor_broadcaster_*/range"]
+
+    PUB_VEL --> DDC --> WCI
+    PUB_S   --> FCC --> SCI
+    WSI --> JSB --> OUT_J
+    SSI --> RSB --> OUT_R
 ```
 
 ---
@@ -60,6 +82,9 @@ Creer `urdf/ros2_control_mockup.urdf.xacro` :
   <sensor name="sharp_right">
     <state_interface name="range"/>
   </sensor>
+  <sensor name="sharp_center">
+    <state_interface name="range"/>
+  </sensor>
 </ros2_control>
 ```
 
@@ -94,6 +119,8 @@ controller_manager:
       type: range_sensor_broadcaster/RangeSensorBroadcaster
     range_sensor_broadcaster_right:
       type: range_sensor_broadcaster/RangeSensorBroadcaster
+    range_sensor_broadcaster_center:
+      type: range_sensor_broadcaster/RangeSensorBroadcaster
 
 diff_drive_controller:
   ros__parameters:
@@ -101,14 +128,13 @@ diff_drive_controller:
     right_wheel_names: [right_wheel_joint]
     wheel_separation: 0.17
     wheel_radius:     0.035
-    use_stamped_vel:  false
     publish_odom_tf:  true
     odom_frame_id:    odom
     base_frame_id:    base_footprint
 
 forward_command_controller:
   ros__parameters:
-    joints: [sharp_left, sharp_right]
+    joints: [sharp_left, sharp_right, sharp_center]
     interface_name: range
 
 range_sensor_broadcaster_left:
@@ -124,6 +150,15 @@ range_sensor_broadcaster_right:
   ros__parameters:
     sensor_name:    sharp_right
     frame_id:       sharp_right_frame
+    min_range:      0.02
+    max_range:      0.15
+    field_of_view:  0.0872665
+    radiation_type: 1
+
+range_sensor_broadcaster_center:
+  ros__parameters:
+    sensor_name:    sharp_center
+    frame_id:       sharp_center_frame
     min_range:      0.02
     max_range:      0.15
     field_of_view:  0.0872665
@@ -151,6 +186,7 @@ spawn_after_cm = RegisterEventHandler(
             spawner("forward_command_controller"),
             spawner("range_sensor_broadcaster_left"),
             spawner("range_sensor_broadcaster_right"),
+            spawner("range_sensor_broadcaster_center"),
         ],
     )
 )
@@ -180,18 +216,19 @@ ros2 control list_hardware_interfaces
 ### 6. Injecter des valeurs de test
 
 ```bash
-# Fixer le capteur gauche a 8 cm, le droit a 10 cm
+# Fixer gauche=8cm, droit=10cm, centre=6cm
 ros2 topic pub --once /forward_command_controller/commands \
-  std_msgs/msg/Float64MultiArray "data: [0.08, 0.10]"
+  std_msgs/msg/Float64MultiArray "data: [0.08, 0.10, 0.06]"
 
 # Afficher les messages Range
 ros2 topic echo /range_sensor_broadcaster_left/range
 ros2 topic echo /range_sensor_broadcaster_right/range
+ros2 topic echo /range_sensor_broadcaster_center/range
 ```
 
-Verifier dans RViz que les deux cones de range s'affichent dans les bonnes directions.
+Verifier dans RViz que les trois cones de range s'affichent dans les bonnes directions.
 
-📝 Que se passe-t-il si on envoie une valeur hors plage (ex. `data: [0.50, 0.50]`) ?
+📝 Que se passe-t-il si on envoie une valeur hors plage (ex. `data: [0.50, 0.50, 0.50]`) ?
 Le `RangeSensorBroadcaster` filtre-t-il les valeurs ? Ou est-ce le hardware interface ?
 
 ### 7. Deplacer le robot virtuellement
