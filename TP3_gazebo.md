@@ -8,25 +8,29 @@ seul le hardware interface change.
 
 ## Architecture Gazebo pour simplebot
 
-```
-gz_ros2_control (Controller Manager integre dans Gazebo)
-  |
-  ├── GazeboSimSystem (roues)
-  |     joints left_wheel / right_wheel
-  |     -> joint_state_broadcaster -> /joint_states -> robot_state_publisher (RViz)
-  |     -> diff_drive_controller  -> /diff_drive_controller/odom
-  |
-  └── GazeboSharpSimSystem (x3)
-        souscrit /sharp_left_gz, /sharp_right_gz, /sharp_center_gz
-        -> state interface sharp_*/range
-        -> range_sensor_broadcaster_* -> /range_sensor_broadcaster_*/range
+```mermaid
+flowchart LR
+    CMD["/diff_drive_controller/cmd_vel\nTwistStamped"]
 
-ros_gz_bridge :
-  /clock (Gazebo -> ROS)
-  /sharp_*_gz (Gazebo -> ROS, LaserScan) remappes vers /sharp_*
+    subgraph GZ["Gazebo Harmonic"]
+        LIDAR(["gpu_lidar ×3"])
 
-Locomotion : /diff_drive_controller/cmd_vel  (geometry_msgs/TwistStamped)
-Odometrie  : /diff_drive_controller/odom
+        subgraph CM["gz_ros2_control — Controller Manager"]
+            GSS["GazeboSimSystem\n(roues)"]
+            GSHS["GazeboSharpSimSystem ×3\n(capteurs)"]
+            DDC["diff_drive_controller"]
+            JSB["joint_state_broadcaster"]
+            RSB["RangeSensorBroadcaster ×3"]
+        end
+    end
+
+    BRIDGE["ros_gz_bridge"]
+    RSP["robot_state_publisher → RViz"]
+
+    CMD --> DDC --> GSS
+    GSS --> JSB --> RSP
+    DDC --> ODOM["/diff_drive_controller/odom"]
+    LIDAR --> BRIDGE --> GSHS --> RSB --> RANGE["/range_sensor_broadcaster_*/range"]
 ```
 
 💡 Avec `gz_ros2_control`, le Controller Manager est embarque dans le processus Gazebo.
