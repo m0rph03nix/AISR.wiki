@@ -1,0 +1,215 @@
+# TP2 - Mockup ros2_control (~2h)
+
+L'objectif est de tester l'architecture `ros2_control` sans aucun materiel ni simulateur.
+Le mockup remplace le hardware par un composant generique qui expose les memes interfaces.
+
+Avant de commencer : lire [Comprendre ros2_control](Help_ros2_control.md).
+
+---
+
+## Le principe du mockup
+
+`mock_components/GenericSystem` est un plugin `hardware_interface::SystemInterface` qui :
+- Expose toutes les interfaces declarees dans l'URDF (commande ET etat)
+- Avec `mock_sensor_commands=true`, cree une interface de commande miroir pour chaque capteur,
+  permettant d'y ecrire des valeurs depuis l'exterieur
+
+```
+ros2 topic pub --> ForwardCommandController --> command interface
+                                                     |
+                                         (GenericSystem miroir)
+                                                     |
+                                              state interface
+                                                     |
+                                        RangeSensorBroadcaster
+                                                     |
+                                          /range_sensor_broadcaster_*/range
+```
+
+---
+
+## Taches ✏️
+
+### 1. Creer le bloc ros2_control mockup
+
+Creer `urdf/ros2_control_mockup.urdf.xacro` :
+
+```xml
+<ros2_control name="SimplebotMockup" type="system">
+  <hardware>
+    <plugin>mock_components/GenericSystem</plugin>
+    <param name="mock_sensor_commands">true</param>
+  </hardware>
+
+  <!-- Roues : commande en vitesse -->
+  <joint name="left_wheel_joint">
+    <command_interface name="velocity"/>
+    <state_interface name="position"/>
+    <state_interface name="velocity"/>
+  </joint>
+  <joint name="right_wheel_joint">
+    <command_interface name="velocity"/>
+    <state_interface name="position"/>
+    <state_interface name="velocity"/>
+  </joint>
+
+  <!-- Capteurs : state interface uniquement (mock cree le miroir) -->
+  <sensor name="sharp_left">
+    <state_interface name="range"/>
+  </sensor>
+  <sensor name="sharp_right">
+    <state_interface name="range"/>
+  </sensor>
+</ros2_control>
+```
+
+📝 Pourquoi le type est-il `"system"` et non `"sensor"` pour `mock_components/GenericSystem` ?
+Consultez la [page d'aide](Help_ros2_control.md).
+
+### 2. Creer le paquet simplebot_bringup
+
+```bash
+ros2 pkg create simplebot_bringup --build-type ament_cmake
+```
+
+Creer les dossiers `config/`, `launch/`, `rviz/`.
+
+### 3. controllers.yaml
+
+Creer `config/controllers.yaml` en respectant le format Jazzy :
+le `type` de chaque controleur doit etre imbrique sous
+`controller_manager.ros__parameters.<nom>.type`.
+
+```yaml
+controller_manager:
+  ros__parameters:
+    update_rate: 50
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+    forward_command_controller:
+      type: forward_command_controller/ForwardCommandController
+    range_sensor_broadcaster_left:
+      type: range_sensor_broadcaster/RangeSensorBroadcaster
+    range_sensor_broadcaster_right:
+      type: range_sensor_broadcaster/RangeSensorBroadcaster
+
+diff_drive_controller:
+  ros__parameters:
+    left_wheel_names:  [left_wheel_joint]
+    right_wheel_names: [right_wheel_joint]
+    wheel_separation: 0.17
+    wheel_radius:     0.035
+    use_stamped_vel:  false
+    publish_odom_tf:  true
+    odom_frame_id:    odom
+    base_frame_id:    base_footprint
+
+forward_command_controller:
+  ros__parameters:
+    joints: [sharp_left, sharp_right]
+    interface_name: range
+
+range_sensor_broadcaster_left:
+  ros__parameters:
+    sensor_name:    sharp_left
+    frame_id:       sharp_left_frame
+    min_range:      0.02
+    max_range:      0.15
+    field_of_view:  0.0872665
+    radiation_type: 1
+
+range_sensor_broadcaster_right:
+  ros__parameters:
+    sensor_name:    sharp_right
+    frame_id:       sharp_right_frame
+    min_range:      0.02
+    max_range:      0.15
+    field_of_view:  0.0872665
+    radiation_type: 1
+```
+
+⚠️ En Jazzy, passer le `robot_description` dans un `ParameterValue(content, value_type=str)`
+dans le launch file. Sans ce wrapper, le parseur YAML de ROS2 interprète le XML comme du YAML.
+
+### 4. Launch file mockup
+
+Creer `launch/mockup.launch.py`. Les controleurs doivent etre spawnes **apres** que
+le `controller_manager` soit demarre. Utiliser `RegisterEventHandler` + `OnProcessStart` :
+
+```python
+from launch.actions import RegisterEventHandler
+from launch.event_handlers import OnProcessStart
+
+spawn_after_cm = RegisterEventHandler(
+    event_handler=OnProcessStart(
+        target_action=controller_manager,
+        on_start=[
+            spawner("joint_state_broadcaster"),
+            spawner("diff_drive_controller"),
+            spawner("forward_command_controller"),
+            spawner("range_sensor_broadcaster_left"),
+            spawner("range_sensor_broadcaster_right"),
+        ],
+    )
+)
+```
+
+### 5. Compiler et tester
+
+```bash
+cd ~/ws2026/simproto
+colcon build --packages-select simplebot_description simplebot_bringup
+source install/setup.bash
+ros2 launch simplebot_bringup mockup.launch.py
+```
+
+Verifier l'etat du systeme (terminal separe) :
+
+```bash
+# Controllers actifs
+ros2 control list_controllers
+
+# Interfaces hardware exposees
+ros2 control list_hardware_interfaces
+```
+
+📝 Faire une capture. Combien d'interfaces de commande y a-t-il ? Lesquelles ?
+
+### 6. Injecter des valeurs de test
+
+```bash
+# Fixer le capteur gauche a 8 cm, le droit a 10 cm
+ros2 topic pub --once /forward_command_controller/commands \
+  std_msgs/msg/Float64MultiArray "data: [0.08, 0.10]"
+
+# Afficher les messages Range
+ros2 topic echo /range_sensor_broadcaster_left/range
+ros2 topic echo /range_sensor_broadcaster_right/range
+```
+
+Verifier dans RViz que les deux cones de range s'affichent dans les bonnes directions.
+
+📝 Que se passe-t-il si on envoie une valeur hors plage (ex. `data: [0.50, 0.50]`) ?
+Le `RangeSensorBroadcaster` filtre-t-il les valeurs ? Ou est-ce le hardware interface ?
+
+### 7. Deplacer le robot virtuellement
+
+```bash
+# Avancer tout droit
+ros2 topic pub --once /diff_drive_controller/cmd_vel \
+  geometry_msgs/msg/TwistStamped \
+  "{header: {frame_id: 'base_link'}, twist: {linear: {x: 0.1}}}"
+
+# Tourner sur place
+ros2 topic pub --once /diff_drive_controller/cmd_vel \
+  geometry_msgs/msg/TwistStamped \
+  "{header: {frame_id: 'base_link'}, twist: {angular: {z: 0.5}}}"
+```
+
+💡 Dans RViz, activez l'affichage `Odometry` sur le topic `/diff_drive_controller/odom`.
+Le robot se "deplace" virtuellement dans l'espace de navigation.
+
+📝 Le robot "bouge-t-il" dans RViz ? Pourquoi le mesh du robot ne tourne-t-il pas ?
+Expliquez la difference entre ce que voit `robot_state_publisher` et le deplacement odometrique.
