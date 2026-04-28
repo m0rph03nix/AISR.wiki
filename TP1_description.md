@@ -34,15 +34,17 @@ simplebot_description/
 
 ## Tâches ✏️
 
-### 1. Créer le paquet
+### 1. Créer le paquet et récupérer les dépendances
 
 ```bash
-cd ~/ws2026/simproto/src
+cd ~/ws2026/src
 ros2 pkg create simplebot_description --build-type ament_cmake
 ```
 
 Supprimer les dossiers `src/` et `include/` (paquet de description uniquement).
 Créer le dossier `urdf/`.
+
+Ajoutez les dépendances. Dans `~/ws2026/src` faites `git clone git@github.com:m0rph03nix/AISR.git` (récupérer les paquets en lien avec le sharp)
 
 ### 2. CMakeLists.txt
 
@@ -123,7 +125,12 @@ ros2 launch urdf_tutorial display.launch.py \
   model:=$(ros2 pkg prefix simplebot_description)/share/simplebot_description/urdf/simplebot.urdf.xacro
 ```
 
-⚠️ `simplebot.urdf.xacro` doit exister (même vide sauf les includes) pour cette commande.
+⚠️ Ce test nécessite que les sections 5 et 6 soient également terminées : xacro résout tous les `<xacro:include>` au moment du parsing, donc `sensors.xacro` et `simplebot.urdf.xacro` doivent exister.
+De plus, `simplebot.urdf.xacro` inclut `ros2_control_mockup.urdf.xacro` (créé en TP2). Créer un fichier vide stub pour débloquer le test :
+```bash
+touch urdf/ros2_control_mockup.urdf.xacro
+# Contenu minimal : <robot xmlns:xacro="http://www.ros.org/wiki/xacro"/>
+```
 
 ### 5. sensors.xacro - Capteurs Sharp
 
@@ -149,6 +156,12 @@ L'`origin` du visuel compense le décalage du centre du mesh (valeurs tirées de
 
 💡 Le STL est en millimètres (fichier CAO), d'où le `scale="0.001 0.001 0.001"`.
 
+⚠️ Le mesh est fourni par `rangingrob_description`. Ce paquet doit être buildé et sourcé pour que `robot_state_publisher` et RViz le trouvent :
+```bash
+colcon build --packages-select rangingrob_description
+source install/setup.bash
+```
+
 ### 6. simplebot.urdf.xacro - Fichier principal
 
 ```xml
@@ -170,6 +183,13 @@ L'`origin` du visuel compense le décalage du centre du mesh (valeurs tirées de
 automatiquement le bon bloc `ros2_control` selon l'argument `hardware_type`.
 
 ### 7. Créer un launch file de visualisation
+
+⚠️ Avant de compiler et tester ce launch file, ajouter `launch` à l'installation dans le [CMakeLists.txt (section 2)](#2-cmakeliststxt), sinon `get_package_share_directory` ne trouvera pas le fichier :
+```cmake
+install(DIRECTORY urdf launch
+  DESTINATION share/${PROJECT_NAME}
+)
+```
 
 Créer `simplebot_description/launch/display.launch.py` qui :
 - Génère l'URDF avec xacro (argument `hardware_type:=mockup`)
@@ -193,8 +213,10 @@ et que `sharp_center_frame` pointe droit devant.
 
 ### 8. Vérifier le modèle
 
+⚠️ `ros2 run tf2_tools view_frames` nécessite un système en cours d'exécution publiant les TF. Lancer d'abord `display.launch.py` (section 7) dans un autre terminal.
+
 ```bash
-# Afficher l'arbre de frames TF
+# Afficher l'arbre de frames TF (système en cours d'exécution requis)
 ros2 run tf2_tools view_frames
 
 # Vérifier le URDF brut
