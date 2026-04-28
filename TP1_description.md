@@ -1,15 +1,15 @@
 # TP1 - Description URDF du simplebot (~4h)
 
-L'objectif est de creer le paquet `simplebot_description` qui contient le modele URDF
-du robot. Vous partirez de zero en construisant le modele fichier par fichier.
+L'objectif est de créer le paquet `simplebot_description` qui contient le modèle URDF
+du robot. Vous partirez de zéro en construisant le modèle fichier par fichier.
 
 ---
 
 ## Comprendre la structure multi-fichiers xacro
 
-Un URDF complexe est decoupe en plusieurs fichiers `.xacro` inclus les uns dans les autres.
-Cela permet de reutiliser des pieces (base mobile, capteurs) et de maintenir chaque partie
-independamment.
+Un URDF complexe est découpé en plusieurs fichiers `.xacro` inclus les uns dans les autres.
+Cela permet de réutiliser des pièces (base mobile, capteurs) et de maintenir chaque partie
+indépendamment.
 
 Structure cible du paquet :
 
@@ -18,8 +18,8 @@ simplebot_description/
 ├── CMakeLists.txt
 ├── package.xml
 └── urdf/
-    ├── common.xacro                     # materiaux et macros d'inertie
-    ├── mobile_base.xacro                # chassis, roues, roulette
+    ├── common.xacro                     # matériaux et macros d'inertie
+    ├── mobile_base.xacro                # châssis, roues, roulette
     ├── sensors.xacro                    # frames des capteurs Sharp
     ├── ros2_control_mockup.urdf.xacro   # interfaces ros2_control - mockup
     ├── ros2_control_gazebo.urdf.xacro   # interfaces ros2_control - Gazebo
@@ -32,9 +32,9 @@ simplebot_description/
 
 ---
 
-## Taches ✏️
+## Tâches ✏️
 
-### 1. Creer le paquet
+### 1. Créer le paquet
 
 ```bash
 cd ~/ws2026/simproto/src
@@ -42,15 +42,28 @@ ros2 pkg create simplebot_description --build-type ament_cmake
 ```
 
 Supprimer les dossiers `src/` et `include/` (paquet de description uniquement).
-Creer le dossier `urdf/`.
+Créer le dossier `urdf/`.
 
-### 2. common.xacro - Materiaux et macros d'inertie
+### 2. CMakeLists.txt
 
-Creer `urdf/common.xacro` contenant :
-- Les definitions de materiaux (couleurs) utilises par les autres fichiers
-- Des macros xacro pour les inerties (boite, cylindre, sphere)
+Ajouter le dossier `urdf` à l'installation avant toute compilation :
 
-Exemple de macro d'inertie pour une boite :
+```cmake
+install(DIRECTORY urdf
+  DESTINATION share/${PROJECT_NAME}
+)
+```
+
+⚠️ Cette étape est nécessaire pour que les commandes `ros2 pkg prefix` et
+`get_package_share_directory` trouvent les fichiers après `colcon build`.
+
+### 3. common.xacro - Matériaux et macros d'inertie
+
+Créer `urdf/common.xacro` contenant :
+- Les définitions de matériaux (couleurs) utilisés par les autres fichiers
+- Des macros xacro pour les inerties (boîte, cylindre, sphère)
+
+Exemple de macro d'inertie pour une boîte :
 
 ```xml
 <xacro:macro name="inertia_box" params="m x y z">
@@ -64,52 +77,60 @@ Exemple de macro d'inertie pour une boite :
 </xacro:macro>
 ```
 
-📝 Pourquoi fournir des macros d'inertie ? Quel probleme se passe-t-il si on oublie
+📝 Pourquoi fournir des macros d'inertie ? Quel problème se passe-t-il si on oublie
 les balises `<inertial>` sur un link dans Gazebo ?
 
-### 3. mobile_base.xacro - Chassis et roues
+### 4. mobile_base.xacro - Châssis et roues
 
-Creer `urdf/mobile_base.xacro`. Le robot est une base differentielle :
+Créer `urdf/mobile_base.xacro`. Le robot est une base différentielle composée de :
 
+```mermaid
+flowchart TB
+    BF["base_footprint\n(repère sol, sans géométrie)"]
+    BL["base_link\nchâssis 20 × 15 × 8 cm"]
+    LW["left_wheel\ncylindre r=3.5 cm"]
+    RW["right_wheel\ncylindre r=3.5 cm"]
+    CL["caster_link\nsphère r=1.5 cm"]
+
+    BF -->|"fixed · z=+0.035 m"| BL
+    BL -->|"left_wheel_joint\ncontinuous · axis Y"| LW
+    BL -->|"right_wheel_joint\ncontinuous · axis Y"| RW
+    BL -->|"caster_joint · fixed"| CL
 ```
-      [L]  [R]      <- roues motrices (continues)
-   ___________
-  |           |
-  |  base_link|     <- chassis 20cm x 15cm x 8cm
-  |___________|
-     [caster]       <- roulette avant passive (joint fixe)
-```
 
-Dimensions cles a utiliser comme proprietes xacro :
+Dimensions clés à utiliser comme propriétés xacro :
 
-| Parametre | Valeur |
+| Paramètre | Valeur |
 |---|---|
-| Chassis (L x l x h) | 0.20 x 0.15 x 0.08 m |
+| Châssis (L × l × h) | 0.20 × 0.15 × 0.08 m |
 | Rayon des roues | 0.035 m |
-| Epaisseur des roues | 0.020 m |
-| Ecartement roues (axe a axe) | 0.17 m |
+| Épaisseur des roues | 0.020 m |
+| Écartement roues (axe à axe) | 0.17 m |
 | Rayon roulette | 0.015 m |
 
 Points d'attention :
-- `base_footprint` (link sans geometrie) doit etre le parent de `base_link`, a hauteur du sol
-- `base_link` est a la hauteur de l'axe des roues (z = rayon des roues)
+- `base_footprint` (link sans géométrie) doit être le parent de `base_link`, à hauteur du sol
+- `base_link` est à la hauteur de l'axe des roues (z = rayon des roues)
 - Les joints des roues sont de type `continuous` avec axis `0 1 0`
-- La roulette est un joint `fixed` (pas de controle)
+- La roulette est un joint `fixed` (pas de contrôle)
 
-Tester le modele minimal avec :
+Tester le modèle minimal (après avoir complété la [section 2](#2-cmakeliststxt) et compilé) :
 
 ```bash
-ros2 launch urdf_tutorial display.launch.py model:=$(ros2 pkg prefix simplebot_description)/share/simplebot_description/urdf/simplebot.urdf.xacro
+colcon build --packages-select simplebot_description 
+source install/setup.bash
+ros2 launch urdf_tutorial display.launch.py \
+  model:=$(ros2 pkg prefix simplebot_description)/share/simplebot_description/urdf/simplebot.urdf.xacro
 ```
 
-⚠️ `simplebot.urdf.xacro` doit exister (meme vide sauf les includes) pour cette commande.
+⚠️ `simplebot.urdf.xacro` doit exister (même vide sauf les includes) pour cette commande.
 
-### 4. sensors.xacro - Capteurs Sharp
+### 5. sensors.xacro - Capteurs Sharp
 
-Creer `urdf/sensors.xacro` avec trois frames Sharp :
-- `sharp_left_frame`   : avant-gauche, oriente a +45 deg (rpy="0 0 0.7854")
-- `sharp_right_frame`  : avant-droit,  oriente a -45 deg (rpy="0 0 -0.7854")
-- `sharp_center_frame` : avant-centre, oriente droit devant (rpy="0 0 0")
+Créer `urdf/sensors.xacro` avec trois frames Sharp :
+- `sharp_left_frame`   : avant-gauche, orienté à +45 degrés (rpy="0 0 0.7854")
+- `sharp_right_frame`  : avant-droit,  orienté à -45 degrés (rpy="0 0 -0.7854")
+- `sharp_center_frame` : avant-centre, orienté droit devant  (rpy="0 0 0")
 
 Le mesh STL du capteur est fourni par le paquet `rangingrob_description` :
 
@@ -120,15 +141,15 @@ Le mesh STL du capteur est fourni par le paquet `rangingrob_description` :
 </geometry>
 ```
 
-L'`origin` du visuel compense le decalage du centre du mesh (valeurs tirees de rangingrob) :
+L'`origin` du visuel compense le décalage du centre du mesh (valeurs tirées de rangingrob) :
 
 ```xml
 <origin xyz="-0.022073 -0.000618 -0.018921" rpy="0 0 1.5708"/>
 ```
 
-💡 Le STL est en millimetres (fichier CAD), d'ou le `scale="0.001 0.001 0.001"`.
+💡 Le STL est en millimètres (fichier CAO), d'où le `scale="0.001 0.001 0.001"`.
 
-### 5. simplebot.urdf.xacro - Fichier principal
+### 6. simplebot.urdf.xacro - Fichier principal
 
 ```xml
 <?xml version="1.0"?>
@@ -145,25 +166,15 @@ L'`origin` du visuel compense le decalage du centre du mesh (valeurs tirees de r
 </robot>
 ```
 
-💡 La derniere ligne utilise la substitution xacro dans le nom de fichier pour inclure
+💡 La dernière ligne utilise la substitution xacro dans le nom de fichier pour inclure
 automatiquement le bon bloc `ros2_control` selon l'argument `hardware_type`.
 
-### 6. CMakeLists.txt
+### 7. Créer un launch file de visualisation
 
-Ajouter le dossier `urdf` a l'installation :
-
-```cmake
-install(DIRECTORY urdf
-  DESTINATION share/${PROJECT_NAME}
-)
-```
-
-### 7. Creer un launch file de visualisation
-
-Creer `simplebot_description/launch/display.launch.py` qui :
-- Genere l'URDF avec xacro (argument `hardware_type:=mockup`)
+Créer `simplebot_description/launch/display.launch.py` qui :
+- Génère l'URDF avec xacro (argument `hardware_type:=mockup`)
 - Lance `robot_state_publisher`
-- Lance `joint_state_publisher_gui` (pour manipuler les joints en temps reel)
+- Lance `joint_state_publisher_gui` (pour manipuler les joints en temps réel)
 - Lance `rviz2`
 
 ```python
@@ -176,18 +187,19 @@ xacro_file = os.path.join(get_package_share_directory('simplebot_description'),
 robot_desc = xacro.process_file(xacro_file, mappings={'hardware_type': 'mockup'}).toxml()
 ```
 
-📝 Faire une capture d'ecran de votre robot dans RViz avec les axes TF visibles.
-Verifier que `sharp_left_frame` et `sharp_right_frame` sont en diagonale a 45 deg,
+📝 Faire une capture d'écran de votre robot dans RViz avec les axes TF visibles.
+Vérifier que `sharp_left_frame` et `sharp_right_frame` sont en diagonale à 45 degrés,
 et que `sharp_center_frame` pointe droit devant.
 
-### 8. Verifier le modele
+### 8. Vérifier le modèle
 
 ```bash
-# Afficher la liste des frames
+# Afficher l'arbre de frames TF
 ros2 run tf2_tools view_frames
 
-# Verifier le URDF brut
-xacro $(ros2 pkg prefix simplebot_description)/share/simplebot_description/urdf/simplebot.urdf.xacro hardware_type:=mockup | check_urdf /dev/stdin
+# Vérifier le URDF brut
+xacro $(ros2 pkg prefix simplebot_description)/share/simplebot_description/urdf/simplebot.urdf.xacro \
+  hardware_type:=mockup | check_urdf /dev/stdin
 ```
 
-📝 Combien y a-t-il de liens dans votre modele ? Listez-les et expliquez le role de chacun.
+📝 Combien y a-t-il de liens dans votre modèle ? Listez-les et expliquez le rôle de chacun.
