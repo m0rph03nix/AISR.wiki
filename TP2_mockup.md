@@ -171,25 +171,85 @@ dans le launch file. Sans ce wrapper, le parseur YAML de ROS2 interprète le XML
 ### 4. Launch file mockup
 
 Créer `launch/mockup.launch.py`. Les contrôleurs doivent être spawnés **après** que
-le `controller_manager` soit démarré. Utiliser `RegisterEventHandler` + `OnProcessStart` :
+le `controller_manager` soit démarré. 
 
 ```python
+import os
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
 from launch.actions import RegisterEventHandler
 from launch.event_handlers import OnProcessStart
+from launch.substitutions import Command, FindExecutable, PathJoinSubstitution
+from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
+from launch_ros.substitutions import FindPackageShare
 
-spawn_after_cm = RegisterEventHandler(
-    event_handler=OnProcessStart(
-        target_action=controller_manager,
-        on_start=[
-            spawner("joint_state_broadcaster"),
-            spawner("diff_drive_controller"),
-            spawner("forward_command_controller"),
-            spawner("range_sensor_broadcaster_left"),
-            spawner("range_sensor_broadcaster_right"),
-            spawner("range_sensor_broadcaster_center"),
-        ],
+
+def generate_launch_description():
+    pkg_bringup = get_package_share_directory("simplebot_bringup")
+    controllers_yaml = os.path.join(pkg_bringup, "config", "controllers.yaml")
+
+    robot_description_content = Command([
+        FindExecutable(name="xacro"), " ",
+        PathJoinSubstitution([
+            FindPackageShare("simplebot_description"), "urdf", "simplebot.urdf.xacro"
+        ]),
+        " hardware_type:=mockup",
+    ])
+    robot_description = {
+        "robot_description": ParameterValue(robot_description_content, value_type=str)
+    }
+
+    robot_state_publisher = Node(
+        package="robot_state_publisher",
+        executable="robot_state_publisher",
+        parameters=[robot_description],
+        output="screen",
     )
-)
+
+    controller_manager = Node(
+        package="controller_manager",
+        executable="ros2_control_node",
+        parameters=[robot_description, controllers_yaml],
+        output="screen",
+    )
+
+    def spawner(name):
+        return Node(
+            package="controller_manager",
+            executable="spawner",
+            arguments=[name, "--param-file", controllers_yaml],
+            output="screen",
+        )
+
+    spawn_after_cm = RegisterEventHandler(
+        event_handler=OnProcessStart(
+            target_action=controller_manager,
+            on_start=[
+                spawner("joint_state_broadcaster"),
+                spawner("diff_drive_controller"),
+                spawner("forward_command_controller"),
+                spawner("range_sensor_broadcaster_left"),
+                spawner("range_sensor_broadcaster_right"),
+                spawner("range_sensor_broadcaster_center"),
+            ],
+        )
+    )
+
+    rviz = Node(
+        package="rviz2",
+        executable="rviz2",
+        arguments=["-d", os.path.join(pkg_bringup, "rviz", "simplebot.rviz")],
+        output="screen",
+    )
+
+    return LaunchDescription([
+        robot_state_publisher,
+        controller_manager,
+        spawn_after_cm,
+        rviz,
+    ])
+
 ```
 
 ### 5. Compiler et tester
