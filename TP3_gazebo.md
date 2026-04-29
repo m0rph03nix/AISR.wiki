@@ -154,15 +154,7 @@ Créer `worlds/simplebot_world.sdf`. Points clés :
 <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
 <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
 <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
-<!-- Plugin requis pour gz_ros2_control -->
-<plugin filename="gz-sim-ros2-control-system"
-        name="gz_ros2_control::GazeboSimROS2ControlPlugin">
-  <parameters>/path/to/controllers.yaml</parameters>
-</plugin>
 ```
-
-💡 Le chemin vers `controllers.yaml` est passé ici **ou** via le paramètre `ros2_control_config_file`
-dans le launch file. Voir la tâche suivante pour la méthode recommandée.
 
 Placer trois obstacles colorés à environ 10 cm devant chaque capteur.
 Les capteurs gauche et droit sont en diagonale à 45 degrés :
