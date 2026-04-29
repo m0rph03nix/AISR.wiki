@@ -1,30 +1,30 @@
-# TP4 - Hardware reel (~4h)
+# TP4 - Hardware réel (~4h)
 
-L'objectif est de deployer le meme systeme sur le robot physique. Le code des controllers
+L'objectif est de déployer le même système sur le robot physique. Le code des contrôleurs
 et la configuration YAML sont **identiques** aux modes mockup et Gazebo.
 
 ---
 
-## Materiel necessaire
+## Matériel nécessaire
 
 | Composant | Qt | Remarque |
 |---|---|---|
 | Dynamixel AX-12A | 2 | IDs 1 (gauche) et 2 (droit), baudrate 1000000 |
-| Convertisseur USB-Serie Dynamixel | 1 | U2D2 ou equivalent |
+| Convertisseur USB-Série Dynamixel | 1 | U2D2 ou équivalent |
 | ESP32 TTGO T-Display V1.1 | 1 | Flash avec sketch `sharp_multi_sensor.ino` |
-| Sharp GP2Y0A51SK0F | 3 | Alimente en 3.3V depuis l'ESP32 |
+| Sharp GP2Y0A51SK0F | 3 | Alimenté en 3.3V depuis l'ESP32 |
 | Alimentation 12V | 1 | Pour les Dynamixel |
 
-Les 3 capteurs sont connectes sur le meme ESP32 (GPIO 36/39/34).
-Le firmware envoie les 3 distances en CSV sur un seul port serie.
+Les 3 capteurs sont connectés sur le même ESP32 (GPIO 36/39/34).
+Le firmware envoie les 3 distances en CSV sur un seul port série.
 
 ---
 
-## Taches ✏️
+## Tâches ✏️
 
 ### 1. Bloc ros2_control_hardware.urdf.xacro
 
-Creer `urdf/ros2_control_hardware.urdf.xacro`.
+Créer `urdf/ros2_control_hardware.urdf.xacro`.
 
 **Dynamixel AX-12A en mode roue** :
 
@@ -55,10 +55,10 @@ Creer `urdf/ros2_control_hardware.urdf.xacro`.
 ```
 
 💡 Sur l'AX-12A, mettre `CW_Angle_Limit = CCW_Angle_Limit = 0` active le **mode roue**
-(rotation continue). C'est alors `Moving_Speed` qui controle la vitesse, ce que le plugin
-`dynamixel_hardware` gere via son mecanisme de fallback.
+(rotation continue). C'est alors `Moving_Speed` qui contrôle la vitesse, ce que le plugin
+`dynamixel_hardware` gère via son mécanisme de fallback.
 
-**3 capteurs Sharp sur un seul port serie** (`SharpMultiHardwareInterface`) :
+**3 capteurs Sharp sur un seul port série** (`SharpMultiHardwareInterface`) :
 
 ```xml
 <ros2_control name="SharpSensors" type="sensor">
@@ -79,15 +79,15 @@ Creer `urdf/ros2_control_hardware.urdf.xacro`.
 </ros2_control>
 ```
 
-💡 L'ordre des `<sensor>` doit correspondre a l'ordre des valeurs dans la trame CSV
-envoyee par l'ESP32 (`gauche,droit,centre`).
+💡 L'ordre des `<sensor>` doit correspondre à l'ordre des valeurs dans la trame CSV
+envoyée par l'ESP32 (`gauche,droit,centre`).
 
 📝 Quel est le type de base de `SharpMultiHardwareInterface` ?
 Pourquoi utilise-t-on `type="sensor"` ici alors qu'on utilisait `type="system"` pour le mockup ?
 
-### 2. Dependances et build
+### 2. Dépendances et build
 
-Cloner les depots si ce n'est pas deja fait :
+Cloner les dépôts si ce n'est pas déjà fait :
 
 ```bash
 cd ~/ws2026/simproto/src
@@ -103,14 +103,14 @@ colcon build --packages-select simplebot_description simplebot_bringup \
 source install/setup.bash
 ```
 
-### 3. Permissions serie
+### 3. Permissions série
 
 ```bash
 sudo usermod -aG dialout $USER
-# Se deconnecter et reconnecter
+# Se déconnecter et reconnecter
 ```
 
-Verifier les ports disponibles apres branchement :
+Vérifier les ports disponibles après branchement :
 
 ```bash
 ls /dev/ttyUSB*
@@ -121,9 +121,9 @@ ls /dev/ttyUSB*
 
 ### 4. Launch file hardware
 
-Creer `launch/hardware.launch.py`. Identique a `mockup.launch.py` sauf :
+Créer `launch/hardware.launch.py`. Identique à `mockup.launch.py` sauf :
 - L'argument xacro est `hardware_type:=hardware`
-- Les arguments de ports sont passes au xacro
+- Les arguments de ports sont passés au xacro
 - On ne spawne pas le `forward_command_controller`
 
 Ajouter les arguments de launch :
@@ -155,7 +155,7 @@ ros2 launch simplebot_bringup hardware.launch.py \
   serial_port_sensors:=/dev/ttyUSB1
 ```
 
-Verifier l'activation des hardware interfaces :
+Vérifier l'activation des hardware interfaces :
 
 ```bash
 ros2 control list_hardware_interfaces
@@ -177,7 +177,7 @@ ros2 topic echo /range_sensor_broadcaster_center/range
 **Tester les roues** :
 
 ```bash
-# Avancer a 0.05 m/s
+# Avancer à 0.05 m/s
 ros2 topic pub --once /diff_drive_controller/cmd_vel \
   geometry_msgs/msg/TwistStamped \
   "{header: {frame_id: 'base_link'}, twist: {linear: {x: 0.05}}}"
@@ -185,4 +185,4 @@ ros2 topic pub --once /diff_drive_controller/cmd_vel \
 
 📝 Comparer `ros2 control list_hardware_interfaces` entre les trois modes (mockup, Gazebo,
 hardware). Quelles lignes changent ? Lesquelles restent identiques ?
-Conclure sur l'interet de l'abstraction `ros2_control`.
+Conclure sur l'intérêt de l'abstraction `ros2_control`.

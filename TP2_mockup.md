@@ -1,7 +1,7 @@
 # TP2 - Mockup ros2_control (~2h)
 
-L'objectif est de tester l'architecture `ros2_control` sans aucun materiel ni simulateur.
-Le mockup remplace le hardware par un composant generique qui expose les memes interfaces.
+L'objectif est de tester l'architecture `ros2_control` sans aucun matériel ni simulateur.
+Le mockup remplace le hardware par un composant générique qui expose les mêmes interfaces.
 
 Avant de commencer : lire [Comprendre ros2_control](Help_ros2_control.md).
 
@@ -10,9 +10,9 @@ Avant de commencer : lire [Comprendre ros2_control](Help_ros2_control.md).
 ## Le principe du mockup
 
 `mock_components/GenericSystem` est un plugin `hardware_interface::SystemInterface` qui :
-- Expose toutes les interfaces declarees dans l'URDF (commande ET etat)
-- Avec `mock_sensor_commands=true`, cree une interface de commande miroir pour chaque capteur,
-  permettant d'y ecrire des valeurs depuis l'exterieur
+- Expose toutes les interfaces déclarées dans l'URDF (commande ET état)
+- Avec `mock_sensor_commands=true`, crée une interface de commande miroir pour chaque capteur,
+  permettant d'y écrire des valeurs depuis l'extérieur
 
 ```mermaid
 flowchart LR
@@ -50,11 +50,11 @@ flowchart LR
 
 ---
 
-## Taches ✏️
+## Tâches ✏️
 
-### 1. Creer le bloc ros2_control mockup
+### 1. Créer le bloc ros2_control mockup
 
-Creer `urdf/ros2_control_mockup.urdf.xacro` :
+Créer `urdf/ros2_control_mockup.urdf.xacro` :
 
 ```xml
 <ros2_control name="SimplebotMockup" type="system">
@@ -75,7 +75,7 @@ Creer `urdf/ros2_control_mockup.urdf.xacro` :
     <state_interface name="velocity"/>
   </joint>
 
-  <!-- Capteurs : state interface uniquement (mock cree le miroir) -->
+  <!-- Capteurs : state interface uniquement (mock crée le miroir) -->
   <sensor name="sharp_left">
     <state_interface name="range"/>
   </sensor>
@@ -91,18 +91,18 @@ Creer `urdf/ros2_control_mockup.urdf.xacro` :
 📝 Pourquoi le type est-il `"system"` et non `"sensor"` pour `mock_components/GenericSystem` ?
 Consultez la [page d'aide](Help_ros2_control.md).
 
-### 2. Creer le paquet simplebot_bringup
+### 2. Créer le paquet simplebot_bringup
 
 ```bash
 ros2 pkg create simplebot_bringup --build-type ament_cmake
 ```
 
-Creer les dossiers `config/`, `launch/`, `rviz/`.
+Créer les dossiers `config/`, `launch/`, `rviz/`.
 
 ### 3. controllers.yaml
 
-Creer `config/controllers.yaml` en respectant le format Jazzy :
-le `type` de chaque controleur doit etre imbrique sous
+Créer `config/controllers.yaml` en respectant le format Jazzy :
+le `type` de chaque contrôleur doit être imbriqué sous
 `controller_manager.ros__parameters.<nom>.type`.
 
 ```yaml
@@ -170,8 +170,8 @@ dans le launch file. Sans ce wrapper, le parseur YAML de ROS2 interprète le XML
 
 ### 4. Launch file mockup
 
-Creer `launch/mockup.launch.py`. Les controleurs doivent etre spawnes **apres** que
-le `controller_manager` soit demarre. Utiliser `RegisterEventHandler` + `OnProcessStart` :
+Créer `launch/mockup.launch.py`. Les contrôleurs doivent être spawnés **après** que
+le `controller_manager` soit démarré. Utiliser `RegisterEventHandler` + `OnProcessStart` :
 
 ```python
 from launch.actions import RegisterEventHandler
@@ -201,13 +201,13 @@ source install/setup.bash
 ros2 launch simplebot_bringup mockup.launch.py
 ```
 
-Verifier l'etat du systeme (terminal separe) :
+Vérifier l'état du système (terminal séparé) :
 
 ```bash
-# Controllers actifs
+# Contrôleurs actifs
 ros2 control list_controllers
 
-# Interfaces hardware exposees
+# Interfaces hardware exposées
 ros2 control list_hardware_interfaces
 ```
 
@@ -226,12 +226,12 @@ ros2 topic echo /range_sensor_broadcaster_right/range
 ros2 topic echo /range_sensor_broadcaster_center/range
 ```
 
-Verifier dans RViz que les trois cones de range s'affichent dans les bonnes directions.
+Vérifier dans RViz que les trois cônes de range s'affichent dans les bonnes directions.
 
 📝 Que se passe-t-il si on envoie une valeur hors plage (ex. `data: [0.50, 0.50, 0.50]`) ?
 Le `RangeSensorBroadcaster` filtre-t-il les valeurs ? Ou est-ce le hardware interface ?
 
-### 7. Deplacer le robot virtuellement
+### 7. Déplacer le robot virtuellement
 
 ```bash
 # Avancer tout droit
@@ -246,7 +246,7 @@ ros2 topic pub --once /diff_drive_controller/cmd_vel \
 ```
 
 💡 Dans RViz, activez l'affichage `Odometry` sur le topic `/diff_drive_controller/odom`.
-Le robot se "deplace" virtuellement dans l'espace de navigation.
+Le robot se "déplace" virtuellement dans l'espace de navigation.
 
-📝 Le robot "bouge-t-il" dans RViz ? Pourquoi le mesh du robot ne tourne-t-il pas ?
-Expliquez la difference entre ce que voit `robot_state_publisher` et le deplacement odometrique.
+📝 Publiez une commande de rotation, puis changez la fixed frame RViz de `odom` à `base_link`.
+Que se passe-t-il ? Qu'est-ce que cela révèle sur le rôle de la frame `odom` ?

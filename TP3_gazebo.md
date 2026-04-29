@@ -1,7 +1,7 @@
 # TP3 - Simulation Gazebo Harmonic (~4h)
 
-L'objectif est d'integrer le robot dans Gazebo Harmonic via `gz_ros2_control`.
-Les controleurs `ros2_control` des capteurs et des roues sont identiques au mode mockup :
+L'objectif est d'intégrer le robot dans Gazebo Harmonic via `gz_ros2_control`.
+Les contrôleurs `ros2_control` des capteurs et des roues sont identiques au mode mockup :
 seul le hardware interface change.
 
 ---
@@ -33,26 +33,26 @@ flowchart LR
     LIDAR --> BRIDGE --> GSHS --> RSB --> RANGE["/range_sensor_broadcaster_*/range"]
 ```
 
-💡 Avec `gz_ros2_control`, le Controller Manager est embarque dans le processus Gazebo.
-Il n'y a **pas** de noeud `ros2_control_node` separe. Toutes les interfaces hardware
+💡 Avec `gz_ros2_control`, le Controller Manager est embarqué dans le processus Gazebo.
+Il n'y a **pas** de nœud `ros2_control_node` séparé. Toutes les interfaces hardware
 (roues et capteurs) passent par `gz_ros2_control::GazeboSimSystemInterface`.
 
-⚠️ `gz_ros2_control` exige que tous les plugins hardware implementent
+⚠️ `gz_ros2_control` exige que tous les plugins hardware implémentent
 `gz_ros2_control::GazeboSimSystemInterface`. Le plugin `GazeboSharpHardwareInterface`
-(qui derive de `hardware_interface::SensorInterface`) est **incompatible** avec cette
-architecture. Le plugin `GazeboSharpSimSystem` (derive de `GazeboSimSystemInterface`)
-est utilise a sa place.
+(qui dérive de `hardware_interface::SensorInterface`) est **incompatible** avec cette
+architecture. Le plugin `GazeboSharpSimSystem` (dérivé de `GazeboSimSystemInterface`)
+est utilisé à sa place.
 
 ⚠️ En ROS2 Jazzy, `diff_drive_controller` utilise **toujours** `geometry_msgs/TwistStamped`
-pour `cmd_vel`. Le parametre `use_stamped_vel` a ete supprime.
+pour `cmd_vel`. Le paramètre `use_stamped_vel` a été supprimé.
 
 ---
 
-## Taches ✏️
+## Tâches ✏️
 
 ### 1. Bloc ros2_control_gazebo.urdf.xacro
 
-Creer `urdf/ros2_control_gazebo.urdf.xacro`. Ce fichier contient trois parties :
+Créer `urdf/ros2_control_gazebo.urdf.xacro`. Ce fichier contient trois parties :
 
 **a) Plugin gz_ros2_control** (remplace le plugin DiffDrive natif de Gazebo) :
 
@@ -89,10 +89,10 @@ Creer `urdf/ros2_control_gazebo.urdf.xacro`. Ce fichier contient trois parties :
 </ros2_control>
 ```
 
-Repeter pour `SharpRight` (`/sharp_right`) et `SharpCenter` (`/sharp_center`).
+Répéter pour `SharpRight` (`/sharp_right`) et `SharpCenter` (`/sharp_center`).
 
-💡 Le type `"system"` (et non `"sensor"`) est impose par `GazeboSimSystemInterface`,
-qui etend `SystemInterface`. Cela n'empeche pas d'utiliser un `sensor` a l'interieur.
+💡 Le type `"system"` (et non `"sensor"`) est imposé par `GazeboSimSystemInterface`,
+qui étend `SystemInterface`. Cela n'empêche pas d'utiliser un `sensor` à l'intérieur.
 
 **c) Capteurs gpu_lidar dans les frames Gazebo** :
 
@@ -119,10 +119,10 @@ qui etend `SystemInterface`. Cela n'empeche pas d'utiliser un `sensor` a l'inter
 ⚠️ Le type `lidar` (CPU) n'existe pas dans gz-sim 8. **Toujours utiliser `gpu_lidar`.**
 Sans le plugin `gz-sim-sensors-system` dans le monde SDF, le topic existe mais ne publie rien.
 
-### 2. Ajouter les materiaux Gazebo
+### 2. Ajouter les matériaux Gazebo
 
-URDF et Gazebo ont des systemes de materiaux distincts.
-Les couleurs definies dans `<material>` URDF ne sont **pas prises en compte** par Gazebo.
+URDF et Gazebo ont des systèmes de matériaux distincts.
+Les couleurs définies dans `<material>` URDF ne sont **pas prises en compte** par Gazebo.
 Ajouter dans `ros2_control_gazebo.urdf.xacro` :
 
 ```xml
@@ -139,12 +139,12 @@ Ajouter dans `ros2_control_gazebo.urdf.xacro` :
 </gazebo>
 ```
 
-💡 Le coefficient de friction de la roulette doit etre faible (mu=0.01) pour qu'elle
-glisse librement. Une friction trop elevee fait "tomber" le robot.
+💡 Le coefficient de friction de la roulette doit être faible (mu=0.01) pour qu'elle
+glisse librement. Une friction trop élevée fait "tomber" le robot.
 
 ### 3. Monde Gazebo (simplebot_world.sdf)
 
-Creer `worlds/simplebot_world.sdf`. Points cles :
+Créer `worlds/simplebot_world.sdf`. Points clés :
 
 ```xml
 <!-- Plugin requis pour gpu_lidar -->
@@ -161,21 +161,21 @@ Creer `worlds/simplebot_world.sdf`. Points cles :
 </plugin>
 ```
 
-💡 Le chemin vers `controllers.yaml` est passe ici **ou** via le parametre `ros2_control_config_file`
-dans le launch file. Voir la tache suivante pour la methode recommandee.
+💡 Le chemin vers `controllers.yaml` est passé ici **ou** via le paramètre `ros2_control_config_file`
+dans le launch file. Voir la tâche suivante pour la méthode recommandée.
 
-Placer trois obstacles colores a environ 10 cm devant chaque capteur.
-Les capteurs gauche et droit sont en diagonale a 45 deg :
+Placer trois obstacles colorés à environ 10 cm devant chaque capteur.
+Les capteurs gauche et droit sont en diagonale à 45 degrés :
 (0.707, +0.707) pour le gauche, (0.707, -0.707) pour le droit, (1, 0) pour le centre.
 
 ⚠️ Ne pas mettre de section `<gui>` dans le SDF. Sur les machines Optimus (NVIDIA + Intel),
-MinimalScene avec ogre2 provoque un ecran blanc. Laisser Gazebo utiliser sa config GUI par defaut.
+MinimalScene avec ogre2 provoque un écran blanc. Laisser Gazebo utiliser sa config GUI par défaut.
 
 ### 4. Launch file Gazebo
 
-Creer `launch/gazebo.launch.py`. Differences avec `mockup.launch.py` :
+Créer `launch/gazebo.launch.py`. Différences avec `mockup.launch.py` :
 
-**a) Variables d'environnement** (a mettre en premier dans LaunchDescription) :
+**a) Variables d'environnement** (à mettre en premier dans LaunchDescription) :
 
 ```python
 # Mesh du robot (package://) : Gazebo cherche dans GZ_SIM_RESOURCE_PATH
@@ -197,7 +197,7 @@ gz_sim = IncludeLaunchDescription(
     launch_arguments={"gz_args": ["-r ", world_sdf]}.items(),
 )
 
-# Attendre que Gazebo soit pret avant de spawner le robot
+# Attendre que Gazebo soit prêt avant de spawner le robot
 TimerAction(period=3.0, actions=[spawn_robot])
 ```
 
@@ -223,11 +223,11 @@ gz_bridge = Node(
 
 💡 La syntaxe `[` indique une direction Gazebo -> ROS.
 `cmd_vel`, `odom` et `joint_states` ne passent **pas** par le bridge : ils sont
-publies directement par `ros2_control` (diff_drive_controller et joint_state_broadcaster).
+publiés directement par `ros2_control` (diff_drive_controller et joint_state_broadcaster).
 
-**d) Spawners des controllers** (sans `controller_manager` externe) :
+**d) Spawners des contrôleurs** (sans `controller_manager` externe) :
 
-Le CM est embarque dans Gazebo. On attend qu'il soit pret avec un `TimerAction` :
+Le CM est embarqué dans Gazebo. On attend qu'il soit prêt avec un `TimerAction` :
 
 ```python
 def spawner(name):
@@ -250,8 +250,8 @@ spawn_controllers = TimerAction(
 )
 ```
 
-⚠️ Pas de `RegisterEventHandler(OnProcessStart(...))` ici : le CM n'est pas un noeud ROS
-independant mais un composant interne de Gazebo. On utilise un `TimerAction` a la place.
+⚠️ Pas de `RegisterEventHandler(OnProcessStart(...))` ici : le CM n'est pas un nœud ROS
+indépendant mais un composant interne de Gazebo. On utilise un `TimerAction` à la place.
 
 ### 5. Compiler et tester
 
@@ -261,7 +261,7 @@ source install/setup.bash
 ros2 launch simplebot_bringup gazebo.launch.py
 ```
 
-Verifier que les controllers sont actifs :
+Vérifier que les contrôleurs sont actifs :
 
 ```bash
 ros2 control list_controllers
@@ -284,19 +284,19 @@ ros2 topic pub /diff_drive_controller/cmd_vel \
   "{header: {frame_id: 'base_link'}, twist: {angular: {z: 0.5}}}"
 ```
 
-Verifier les capteurs :
+Vérifier les capteurs :
 
 ```bash
 ros2 topic echo /range_sensor_broadcaster_left/range
 gz topic --echo --topic /sharp_left_gz   # depuis Gazebo directement
 ```
 
-📝 Deplacer le robot dans Gazebo pour faire varier la distance aux obstacles.
-Quand le robot s'eloigne, que se passe-t-il sur la valeur affichee ? Pourquoi ?
+📝 Déplacer le robot dans Gazebo pour faire varier la distance aux obstacles.
+Quand le robot s'éloigne, que se passe-t-il sur la valeur affichée ? Pourquoi ?
 
 📝 Comparer `ros2 control list_hardware_interfaces` entre le mode mockup et le mode Gazebo.
-Qu'est-ce qui change ? Qu'est-ce qui reste identique du cote des controllers ?
+Qu'est-ce qui change ? Qu'est-ce qui reste identique du côté des contrôleurs ?
 
-📝 Dans le mode mockup, le `controller_manager` est un noeud ROS independant.
-Dans le mode Gazebo avec `gz_ros2_control`, il est embarque dans Gazebo.
-Quelle est la consequence sur la synchronisation entre la simulation et les controllers ?
+📝 Dans le mode mockup, le `controller_manager` est un nœud ROS indépendant.
+Dans le mode Gazebo avec `gz_ros2_control`, il est embarqué dans Gazebo.
+Quelle est la conséquence sur la synchronisation entre la simulation et les contrôleurs ?

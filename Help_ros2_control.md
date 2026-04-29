@@ -1,21 +1,21 @@
 # Aide - Comprendre ros2_control
 
-## Le probleme qu'il resout
+## Le problème qu'il résout
 
 Sans `ros2_control`, chaque driver hardware publie ses propres topics. Les algorithmes
-de controle doivent s'adapter a chaque source. `ros2_control` introduit une couche
-d'abstraction : le hardware expose des **interfaces numeriques** (position, vitesse, effort,
-distance...) et les controllers manipulent ces interfaces sans connaitre le hardware.
+de contrôle doivent s'adapter à chaque source. `ros2_control` introduit une couche
+d'abstraction : le hardware expose des **interfaces numériques** (position, vitesse, effort,
+distance...) et les controllers manipulent ces interfaces sans connaître le hardware.
 
 ```
 Controllers (DiffDriveController, RangeSensorBroadcaster...)
-      | lit/ecrit via
+      | lit/écrit via
 State Interfaces / Command Interfaces
-      | exposees par
+      | exposées par
 Hardware Interface Plugins (mock, Gazebo, Dynamixel, SharpSerial...)
 ```
 
-Le meme controller fonctionne identiquement en mockup, en simulation et sur le robot reel.
+Le même controller fonctionne identiquement en mockup, en simulation et sur le robot réel.
 
 ---
 
@@ -28,22 +28,22 @@ Le meme controller fonctionne identiquement en mockup, en simulation et sur le r
 | `actuator` | `ActuatorInterface` | Command + State (1 joint) | (rare) |
 
 📝 `mock_components/GenericSystem` est un `SystemInterface`, pas un `SensorInterface`.
-C'est pourquoi on ecrit `type="system"` dans l'URDF meme pour simuler des capteurs.
+C'est pourquoi on écrit `type="system"` dans l'URDF même pour simuler des capteurs.
 
 ---
 
-## Les controllers utilises dans ce TP
+## Les controllers utilisés dans ce TP
 
 ### JointStateBroadcaster
 
 Lit les state interfaces de tous les joints et les publie sur `/joint_states`
-(`sensor_msgs/JointState`). Requis pour que `robot_state_publisher` anime le modele dans RViz.
+(`sensor_msgs/JointState`). Requis pour que `robot_state_publisher` anime le modèle dans RViz.
 
 ### DiffDriveController
 
-- Souscrit a `~/cmd_vel` (`geometry_msgs/TwistStamped` en Jazzy)
-- Ecrit dans les command interfaces `velocity` des roues gauche et droite
-- Publie l'odometrie sur `~/odom` et la TF `odom -> base_footprint`
+- Souscrit à `~/cmd_vel` (`geometry_msgs/TwistStamped` en Jazzy)
+- Écrit dans les command interfaces `velocity` des roues gauche et droite
+- Publie l'odométrie sur `~/odom` et la TF `odom -> base_footprint`
 
 Configuration minimale dans `controllers.yaml` :
 ```yaml
@@ -60,22 +60,22 @@ diff_drive_controller:
 - Lit la state interface `<sensor_name>/range`
 - Publie un `sensor_msgs/Range` sur `~/<sensor_name>`
 
-Un `RangeSensorBroadcaster` = un capteur. Pour trois capteurs, on declare trois instances
-avec des noms differents dans `controllers.yaml`.
+Un `RangeSensorBroadcaster` = un capteur. Pour trois capteurs, on déclare trois instances
+avec des noms différents dans `controllers.yaml`.
 
 ### ForwardCommandController (mockup uniquement)
 
-- Souscrit a `~/commands` (`std_msgs/Float64MultiArray`)
-- Ecrit les valeurs dans les command interfaces des joints/capteurs declares
+- Souscrit à `~/commands` (`std_msgs/Float64MultiArray`)
+- Écrit les valeurs dans les command interfaces des joints/capteurs déclarés
 
-Avec `mock_sensor_commands=true`, `GenericSystem` cree une command interface miroir
-pour chaque capteur, que `ForwardCommandController` peut ecrire.
+Avec `mock_sensor_commands=true`, `GenericSystem` crée une command interface miroir
+pour chaque capteur, que `ForwardCommandController` peut écrire.
 
 ---
 
 ## Format controllers.yaml en Jazzy
 
-En Jazzy, le `type` doit etre imbrique sous `controller_manager.ros__parameters.<nom>.type` :
+En Jazzy, le `type` doit être imbriqué sous `controller_manager.ros__parameters.<nom>.type` :
 
 ```yaml
 controller_manager:
@@ -85,13 +85,13 @@ controller_manager:
       type: mon_paquet/MonController   # correct en Jazzy
 ```
 
-L'ancien format (`mon_controller: { ros__parameters: { type: ... } }`) n'est plus accepte.
+L'ancien format (`mon_controller: { ros__parameters: { type: ... } }`) n'est plus accepté.
 
 ---
 
 ## ParameterValue en Jazzy
 
-Quand on passe le contenu xacro comme parametre `robot_description`, il faut le wrapper :
+Quand on passe le contenu xacro comme paramètre `robot_description`, il faut le wrapper :
 
 ```python
 from launch_ros.parameter_descriptions import ParameterValue
@@ -101,24 +101,24 @@ robot_description = {
 }
 ```
 
-Sans ce wrapper, le parseur YAML de ROS2 interprete le XML du robot comme du YAML
+Sans ce wrapper, le parseur YAML de ROS2 interprète le XML du robot comme du YAML
 et affiche l'erreur `Unable to parse the value of parameter robot_description as yaml`.
 
 ---
 
-## gz_ros2_control : Controller Manager embarque dans Gazebo
+## gz_ros2_control : Controller Manager embarqué dans Gazebo
 
 En mode Gazebo, `gz_ros2_control` embarque le Controller Manager directement dans le
-processus Gazebo. Il n'y a **pas** de noeud `ros2_control_node` separe.
+processus Gazebo. Il n'y a **pas** de nœud `ros2_control_node` séparé.
 
-| | CM externe (`ros2_control_node`) | CM embarque (`gz_ros2_control`) |
+| | CM externe (`ros2_control_node`) | CM embarqué (`gz_ros2_control`) |
 |---|---|---|
-| Utilise dans | mockup, hardware | Gazebo Harmonic |
-| Demarrage controllers | `RegisterEventHandler(OnProcessStart(...))` | `TimerAction` (CM interne, pas de signal ROS) |
+| Utilisé dans | mockup, hardware | Gazebo Harmonic |
+| Démarrage controllers | `RegisterEventHandler(OnProcessStart(...))` | `TimerAction` (CM interne, pas de signal ROS) |
 | Plugin hardware requis | `SensorInterface` ou `SystemInterface` | `GazeboSimSystemInterface` uniquement |
-| cmd_vel, odom, joint_states | Via bridge ou topics directs | Publies directement par ros2_control (pas de bridge) |
+| cmd_vel, odom, joint_states | Via bridge ou topics directs | Publiés directement par ros2_control (pas de bridge) |
 
-⚠️ `gz_ros2_control` exige que **tous** les plugins hardware implementent
+⚠️ `gz_ros2_control` exige que **tous** les plugins hardware implémentent
 `gz_ros2_control::GazeboSimSystemInterface`. Les plugins `SensorInterface` classiques
 (comme `GazeboSharpHardwareInterface`) sont incompatibles et causent une erreur au chargement.
 
@@ -127,15 +127,15 @@ processus Gazebo. Il n'y a **pas** de noeud `ros2_control_node` separe.
 ## Commandes de diagnostic utiles
 
 ```bash
-# Etat des controllers
+# État des controllers
 ros2 control list_controllers
 
-# Interfaces exposees par le hardware
+# Interfaces exposées par le hardware
 ros2 control list_hardware_interfaces
 
 # Arbre de frames TF
 ros2 run tf2_tools view_frames
 
-# Verifier qu'un topic est publie
+# Vérifier qu'un topic est publié
 ros2 topic hz /range_sensor_broadcaster_left/range
 ```
