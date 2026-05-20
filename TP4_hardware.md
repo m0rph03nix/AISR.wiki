@@ -26,7 +26,7 @@ Le firmware envoie les 3 distances en CSV sur un seul port série.
 
 Créer `urdf/ros2_control_hardware.urdf.xacro`.
 
-**Dynamixel AX-12A en mode roue** :
+**Dynamixel AX-12A** :
 
 ```xml
 <ros2_control name="SimplebotDrive" type="system">
@@ -37,26 +37,47 @@ Créer `urdf/ros2_control_hardware.urdf.xacro`.
   </hardware>
   <joint name="left_wheel_joint">
     <param name="id">1</param>
-    <param name="CW_Angle_Limit">0</param>
-    <param name="CCW_Angle_Limit">0</param>  <!-- mode roue : rotation continue -->
     <command_interface name="velocity"/>
+    <command_interface name="position"/>
     <state_interface name="position"/>
     <state_interface name="velocity"/>
+    <state_interface name="effort"/>
   </joint>
   <joint name="right_wheel_joint">
     <param name="id">2</param>
-    <param name="CW_Angle_Limit">0</param>
-    <param name="CCW_Angle_Limit">0</param>
+    <param name="invert">true</param>
     <command_interface name="velocity"/>
+    <command_interface name="position"/>
     <state_interface name="position"/>
     <state_interface name="velocity"/>
+    <state_interface name="effort"/>
   </joint>
 </ros2_control>
 ```
 
-💡 Sur l'AX-12A, mettre `CW_Angle_Limit = CCW_Angle_Limit = 0` active le **mode roue**
-(rotation continue). C'est alors `Moving_Speed` qui contrôle la vitesse, ce que le plugin
-`dynamixel_hardware` gère via son mécanisme de fallback.
+💡 **Paramètre `invert`** — Le moteur droit est monté en miroir du gauche : son sens positif
+physique ferait reculer la roue. `invert: true` applique une inversion symétrique :
+la commande envoyée au moteur est multipliée par -1, et la vitesse/position lues le sont
+aussi en retour. Le `diff_drive_controller` ne voit rien de tout ça — il reçoit et envoie
+des valeurs cohérentes dans les deux sens.
+
+💡 **Mode velocity sur AX-12A** — Contrairement aux servos Protocol 2.0, l'AX-12A n'a pas
+de registre `Goal_Velocity`. Le plugin détecte automatiquement le Protocol 1.0 et bascule
+le servo en **mode roue** (`CW_Angle_Limit = CCW_Angle_Limit = 0`) via
+`perform_command_mode_switch`, puis encode la vitesse dans `Moving_Speed` (bit 10 = sens).
+Ce switch se produit quand le `diff_drive_controller` devient actif. Il n'est plus nécessaire
+de forcer ces registres dans le URDF.
+
+💡 **Deux command interfaces déclarées** — `velocity` et `position` sont toutes deux exposées,
+mais une seule peut être active à la fois. Le plugin bascule le mode hardware en fonction
+du contrôleur actif. Sur robot réel, seul `diff_drive_controller` tourne (velocity) ;
+la `position` reste disponible si on souhaite passer à un autre contrôleur sans modifier le URDF.
+
+📝 Que se passe-t-il dans `perform_command_mode_switch` si on essaie d'activer simultanément
+`velocity` et `position` sur le même joint ? Retrouver le comportement dans le code source.
+
+📝 Pourquoi `invert` agit-il aussi sur les **états lus** (et pas seulement sur les commandes) ?
+Quelle incohérence se produirait dans l'odométrie si seules les commandes étaient inversées ?
 
 **3 capteurs Sharp sur un seul port série** (`SharpMultiHardwareInterface`) :
 
@@ -91,7 +112,7 @@ Cloner les dépôts si ce n'est pas déjà fait :
 
 ```bash
 cd ~/ws2026/simproto/src
-git clone https://github.com/m0rph03nix/dynamixel_hardware.git -b humble
+git clone https://github.com/m0rph03nix/dynamixel_hardware.git -b jazzy
 git clone https://github.com/ROBOTIS-GIT/dynamixel-workbench.git -b jazzy
 ```
 
@@ -113,9 +134,10 @@ sudo usermod -aG dialout $USER
 Vérifier les ports disponibles après branchement :
 
 ```bash
-ls /dev/ttyUSB*
-# Exemple attendu :
-# /dev/ttyUSB0  <- convertisseur Dynamixel (U2D2)
+ls /dev/ttyUSB* /dev/ttyACM*
+# Exemples attendus selon le convertisseur :
+# /dev/ttyUSB0  <- U2D2 (FTDI)
+# /dev/ttyACM0  <- U2D2 ou OpenCR (CDC)
 # /dev/ttyUSB1  <- ESP32 (3 capteurs Sharp en CSV)
 ```
 
