@@ -24,6 +24,7 @@ Base mobile différentielle équipée de :
 - Tester le système sans matériel grâce au mode mockup
 - Intégrer la simulation Gazebo Harmonic
 - Déployer sur le robot réel
+- Naviguer en autonomie avec Nav2 (AMCL + planification de trajectoire)
 
 ---
 
@@ -35,6 +36,7 @@ Base mobile différentielle équipée de :
 | [TP2 - Mockup ros2_control](TP2_mockup) | Tester sans matériel | ~2h |
 | [TP3 - Simulation Gazebo](TP3_gazebo) | Intégrer Gazebo Harmonic | ~4h |
 | [TP4 - Hardware réel](TP4_hardware) | Déployer sur le robot | ~4h |
+| [TP5 - Navigation Nav2](TP5_nav2) | Naviguer en autonomie dans une mini-arène | ~4h |
 
 ## Aide
 
