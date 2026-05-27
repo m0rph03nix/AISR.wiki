@@ -61,12 +61,7 @@ la commande envoyée au moteur est multipliée par -1, et la vitesse/position lu
 aussi en retour. Le `diff_drive_controller` ne voit rien de tout ça — il reçoit et envoie
 des valeurs cohérentes dans les deux sens.
 
-💡 **Mode velocity sur AX-12A** — Contrairement aux servos Protocol 2.0, l'AX-12A n'a pas
-de registre `Goal_Velocity`. Le plugin détecte automatiquement le Protocol 1.0 et bascule
-le servo en **mode roue** (`CW_Angle_Limit = CCW_Angle_Limit = 0`) via
-`perform_command_mode_switch`, puis encode la vitesse dans `Moving_Speed` (bit 10 = sens).
-Ce switch se produit quand le `diff_drive_controller` devient actif. Il n'est plus nécessaire
-de forcer ces registres dans le URDF.
+
 
 💡 **Deux command interfaces déclarées** — `velocity` et `position` sont toutes deux exposées,
 mais une seule peut être active à la fois. Le plugin bascule le mode hardware en fonction
@@ -76,7 +71,7 @@ la `position` reste disponible si on souhaite passer à un autre contrôleur san
 📝 Que se passe-t-il dans `perform_command_mode_switch` si on essaie d'activer simultanément
 `velocity` et `position` sur le même joint ? Retrouver le comportement dans le code source.
 
-📝 Pourquoi `invert` agit-il aussi sur les **états lus** (et pas seulement sur les commandes) ?
+📝 Pourquoi `invert` agit-il aussi sur les états lus (et pas seulement sur les commandes) ?
 Quelle incohérence se produirait dans l'odométrie si seules les commandes étaient inversées ?
 
 **3 capteurs Sharp sur un seul port série** (`SharpMultiHardwareInterface`) :
@@ -124,7 +119,7 @@ colcon build --packages-select simplebot_description simplebot_bringup \
 source install/setup.bash
 ```
 
-### 3. Permissions série
+### 3. Permissions port série
 
 ```bash
 sudo usermod -aG dialout $USER
@@ -135,10 +130,6 @@ Vérifier les ports disponibles après branchement :
 
 ```bash
 ls /dev/ttyUSB* /dev/ttyACM*
-# Exemples attendus selon le convertisseur :
-# /dev/ttyUSB0  <- U2D2 (FTDI)
-# /dev/ttyACM0  <- U2D2 ou OpenCR (CDC)
-# /dev/ttyUSB1  <- ESP32 (3 capteurs Sharp en CSV)
 ```
 
 ### 4. Launch file hardware
@@ -154,8 +145,8 @@ Ajouter les arguments de launch :
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 
-dynamixel_port      = LaunchConfiguration("dynamixel_port",      default="/dev/ttyUSB0")
-serial_port_sensors = LaunchConfiguration("serial_port_sensors", default="/dev/ttyUSB1")
+dynamixel_port      = LaunchConfiguration("dynamixel_port",      default="/dev/ttyACM0")
+serial_port_sensors = LaunchConfiguration("serial_port_sensors", default="/dev/ttyUSB0")
 ```
 
 Passer les ports au xacro :
@@ -173,8 +164,8 @@ robot_description_content = Command([
 
 ```bash
 ros2 launch simplebot_bringup hardware.launch.py \
-  dynamixel_port:=/dev/ttyUSB0 \
-  serial_port_sensors:=/dev/ttyUSB1
+  dynamixel_port:=/dev/ttyACM0 \
+  serial_port_sensors:=/dev/ttyUSB0
 ```
 
 Vérifier l'activation des hardware interfaces :
@@ -199,12 +190,11 @@ ros2 topic echo /range_sensor_broadcaster_center/range
 **Tester les roues** :
 
 ```bash
-# Avancer à 0.05 m/s
-ros2 topic pub --once /diff_drive_controller/cmd_vel \
-  geometry_msgs/msg/TwistStamped \
-  "{header: {frame_id: 'base_link'}, twist: {linear: {x: 0.05}}}"
+# Avancer à 0.05 m/s tout en tournant de 0.2 rad/s
+ros2 topic pub /diff_cont/cmd_vel geometry_msgs/msg/TwistStamped   '{header: {stamp: {sec: 0}}, twist: {linear: {x: 0.05}, angular: {z: 0.2}}}'
 ```
 
 📝 Comparer `ros2 control list_hardware_interfaces` entre les trois modes (mockup, Gazebo,
 hardware). Quelles lignes changent ? Lesquelles restent identiques ?
 Conclure sur l'intérêt de l'abstraction `ros2_control`.
+
