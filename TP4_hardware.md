@@ -62,17 +62,13 @@ aussi en retour. Le `diff_drive_controller` ne voit rien de tout ça — il reç
 des valeurs cohérentes dans les deux sens.
 
 
-
 💡 **Deux command interfaces déclarées** — `velocity` et `position` sont toutes deux exposées,
 mais une seule peut être active à la fois. Le plugin bascule le mode hardware en fonction
 du contrôleur actif. Sur robot réel, seul `diff_drive_controller` tourne (velocity) ;
 la `position` reste disponible si on souhaite passer à un autre contrôleur sans modifier le URDF.
 
-📝 Que se passe-t-il dans `perform_command_mode_switch` si on essaie d'activer simultanément
-`velocity` et `position` sur le même joint ? Retrouver le comportement dans le code source.
 
-📝 Pourquoi `invert` agit-il aussi sur les états lus (et pas seulement sur les commandes) ?
-Quelle incohérence se produirait dans l'odométrie si seules les commandes étaient inversées ?
+
 
 **3 capteurs Sharp sur un seul port série** (`SharpMultiHardwareInterface`) :
 
