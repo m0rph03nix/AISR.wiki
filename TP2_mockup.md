@@ -1,5 +1,7 @@
 # TP2 - Mockup ros2_control (~2h)
 
+Le matériel est rare : ce TP vous permet d'avancer sans robot.
+
 L'objectif est de tester l'architecture `ros2_control` sans aucun matériel ni simulateur.
 Le mockup remplace le hardware par un composant générique qui expose les mêmes interfaces.
 
@@ -54,13 +56,16 @@ flowchart LR
 
 ### 1. Créer le bloc ros2_control mockup
 
-Créer `urdf/ros2_control_mockup.urdf.xacro` :
+Remplacer le contenu de `urdf/ros2_control_mockup.urdf.xacro` :
 
 ```xml
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 <ros2_control name="SimplebotMockup" type="system">
   <hardware>
     <plugin>mock_components/GenericSystem</plugin>
     <param name="mock_sensor_commands">true</param>
+    <param name="calculate_dynamics">true</param>
   </hardware>
 
   <!-- Roues : commande en vitesse -->
@@ -86,7 +91,12 @@ Créer `urdf/ros2_control_mockup.urdf.xacro` :
     <state_interface name="range"/>
   </sensor>
 </ros2_control>
+</robot>
 ```
+
+📝 Retirer `calculate_dynamics`, recompiler et refaire la section 7. Que devient l'odométrie ?
+Regarder `/joint_states` et expliquer pourquoi, sachant que `diff_drive_controller` calcule
+l'odométrie à partir de la position des roues.
 
 📝 Pourquoi le type est-il `"system"` et non `"sensor"` pour `mock_components/GenericSystem` ?
 Consultez la [page d'aide](Help_ros2_control.md).
@@ -94,10 +104,31 @@ Consultez la [page d'aide](Help_ros2_control.md).
 ### 2. Créer le paquet simplebot_bringup
 
 ```bash
+cd ~/student_ws/src
 ros2 pkg create simplebot_bringup --build-type ament_cmake
 ```
 
-Créer les dossiers `config/`, `launch/`, `rviz/`.
+Créer les dossiers `config/`, `launch/`, `rviz/`, puis les installer dans `CMakeLists.txt` :
+
+```cmake
+install(DIRECTORY config launch rviz
+  DESTINATION share/${PROJECT_NAME}
+)
+```
+
+Dans `package.xml`, déclarer les dépendances d'exécution :
+
+```xml
+<exec_depend>simplebot_description</exec_depend>
+<exec_depend>controller_manager</exec_depend>
+<exec_depend>diff_drive_controller</exec_depend>
+<exec_depend>forward_command_controller</exec_depend>
+<exec_depend>joint_state_broadcaster</exec_depend>
+<exec_depend>range_sensor_broadcaster</exec_depend>
+<exec_depend>robot_state_publisher</exec_depend>
+<exec_depend>rviz2</exec_depend>
+<exec_depend>xacro</exec_depend>
+```
 
 ### 3. controllers.yaml
 
@@ -128,7 +159,7 @@ diff_drive_controller:
     right_wheel_names: [right_wheel_joint]
     wheel_separation: 0.17
     wheel_radius:     0.035
-    publish_odom_tf:  true
+    enable_odom_tf:   true
     odom_frame_id:    odom
     base_frame_id:    base_footprint
 
@@ -170,15 +201,19 @@ dans le launch file. Sans ce wrapper, le parseur YAML de ROS2 interprète le XML
 
 ### 4. Launch file mockup
 
-Créer `launch/mockup.launch.py`. Les contrôleurs doivent être spawnés **après** que
-le `controller_manager` soit démarré. 
+Créer `launch/mockup.launch.py`.
+
+💡 Un seul `spawner` charge tous les contrôleurs : il attend lui-même que le
+`controller_manager` soit prêt, et le démarrage est bien plus rapide qu'avec un `spawner` par
+contrôleur.
+
+💡 Le `controller_manager` lit l'URDF sur le topic `/robot_description`, publié par
+`robot_state_publisher`. Il n'est pas nécessaire de le lui passer en paramètre.
 
 ```python
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import RegisterEventHandler
-from launch.event_handlers import OnProcessStart
 from launch.substitutions import Command, FindExecutable, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
@@ -210,30 +245,23 @@ def generate_launch_description():
     controller_manager = Node(
         package="controller_manager",
         executable="ros2_control_node",
-        parameters=[robot_description, controllers_yaml],
+        parameters=[controllers_yaml],
         output="screen",
     )
 
-    def spawner(name):
-        return Node(
-            package="controller_manager",
-            executable="spawner",
-            arguments=[name, "--param-file", controllers_yaml],
-            output="screen",
-        )
-
-    spawn_after_cm = RegisterEventHandler(
-        event_handler=OnProcessStart(
-            target_action=controller_manager,
-            on_start=[
-                spawner("joint_state_broadcaster"),
-                spawner("diff_drive_controller"),
-                spawner("forward_command_controller"),
-                spawner("range_sensor_broadcaster_left"),
-                spawner("range_sensor_broadcaster_right"),
-                spawner("range_sensor_broadcaster_center"),
-            ],
-        )
+    spawner = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=[
+            "joint_state_broadcaster",
+            "diff_drive_controller",
+            "forward_command_controller",
+            "range_sensor_broadcaster_left",
+            "range_sensor_broadcaster_right",
+            "range_sensor_broadcaster_center",
+            "--param-file", controllers_yaml,
+        ],
+        output="screen",
     )
 
     rviz = Node(
@@ -246,7 +274,7 @@ def generate_launch_description():
     return LaunchDescription([
         robot_state_publisher,
         controller_manager,
-        spawn_after_cm,
+        spawner,
         rviz,
     ])
 
@@ -255,11 +283,15 @@ def generate_launch_description():
 ### 5. Compiler et tester
 
 ```bash
-cd ~/ws2026/simproto
+cd ~/student_ws
 colcon build --packages-select simplebot_description simplebot_bringup
 source install/setup.bash
 ros2 launch simplebot_bringup mockup.launch.py
 ```
+
+Au premier lancement, RViz signale que `simplebot.rviz` n'existe pas. Le configurer (fixed frame
+`odom`, affichages `RobotModel`, `TF` et `Range`), puis l'enregistrer avec **File > Save Config
+As** dans `~/student_ws/src/simplebot_bringup/rviz/simplebot.rviz` et recompiler.
 
 Vérifier l'état du système (terminal séparé) :
 
@@ -294,16 +326,19 @@ Le `RangeSensorBroadcaster` filtre-t-il les valeurs ? Ou est-ce le hardware inte
 ### 7. Déplacer le robot virtuellement
 
 ```bash
-# Avancer tout droit
-ros2 topic pub --once /diff_drive_controller/cmd_vel \
+# Avancer tout droit (Ctrl+C pour arrêter)
+ros2 topic pub -r 10 /diff_drive_controller/cmd_vel \
   geometry_msgs/msg/TwistStamped \
   "{header: {frame_id: 'base_link'}, twist: {linear: {x: 0.1}}}"
 
 # Tourner sur place
-ros2 topic pub --once /diff_drive_controller/cmd_vel \
+ros2 topic pub -r 10 /diff_drive_controller/cmd_vel \
   geometry_msgs/msg/TwistStamped \
   "{header: {frame_id: 'base_link'}, twist: {angular: {z: 0.5}}}"
 ```
+
+💡 Sans nouvelle commande pendant `cmd_vel_timeout` (0,5 s par défaut), le contrôleur arrête le
+robot : il faut donc publier en continu.
 
 💡 Dans RViz, activez l'affichage `Odometry` sur le topic `/diff_drive_controller/odom`.
 Le robot se "déplace" virtuellement dans l'espace de navigation.

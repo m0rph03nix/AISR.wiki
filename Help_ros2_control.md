@@ -58,7 +58,7 @@ diff_drive_controller:
 ### RangeSensorBroadcaster
 
 - Lit la state interface `<sensor_name>/range`
-- Publie un `sensor_msgs/Range` sur `~/<sensor_name>`
+- Publie un `sensor_msgs/Range` sur `~/range`
 
 Un `RangeSensorBroadcaster` = un capteur. Pour trois capteurs, on déclare trois instances
 avec des noms différents dans `controllers.yaml`.
@@ -91,7 +91,7 @@ L'ancien format (`mon_controller: { ros__parameters: { type: ... } }`) n'est plu
 
 ## ParameterValue en Jazzy
 
-Quand on passe le contenu xacro comme paramètre `robot_description`, il faut le wrapper :
+Quand on passe le contenu xacro à `robot_state_publisher`, il faut le wrapper :
 
 ```python
 from launch_ros.parameter_descriptions import ParameterValue
@@ -104,6 +104,9 @@ robot_description = {
 Sans ce wrapper, le parseur YAML de ROS2 interprète le XML du robot comme du YAML
 et affiche l'erreur `Unable to parse the value of parameter robot_description as yaml`.
 
+Le `controller_manager` n'a pas besoin de ce paramètre : il lit l'URDF sur le topic
+`/robot_description`, publié par `robot_state_publisher`.
+
 ---
 
 ## gz_ros2_control : Controller Manager embarqué dans Gazebo
@@ -114,9 +117,12 @@ processus Gazebo. Il n'y a **pas** de nœud `ros2_control_node` séparé.
 | | CM externe (`ros2_control_node`) | CM embarqué (`gz_ros2_control`) |
 |---|---|---|
 | Utilisé dans | mockup, hardware | Gazebo Harmonic |
-| Démarrage controllers | `RegisterEventHandler(OnProcessStart(...))` | `TimerAction` (CM interne, pas de signal ROS) |
+| Démarrage controllers | Un `spawner`, qui attend le `controller_manager` | Un `spawner` lancé quand le robot est créé (`OnProcessExit`) |
 | Plugin hardware requis | `SensorInterface` ou `SystemInterface` | `GazeboSimSystemInterface` uniquement |
 | cmd_vel, odom, joint_states | Via bridge ou topics directs | Publiés directement par ros2_control (pas de bridge) |
+
+Le plugin `gz_ros2_control-system` doit être déclaré dans l'URDF, sinon aucun Controller Manager
+n'est créé.
 
 ⚠️ `gz_ros2_control` exige que **tous** les plugins hardware implémentent
 `gz_ros2_control::GazeboSimSystemInterface`. Les plugins `SensorInterface` classiques
@@ -132,6 +138,9 @@ ros2 control list_controllers
 
 # Interfaces exposées par le hardware
 ros2 control list_hardware_interfaces
+
+# État des composants hardware
+ros2 control list_hardware_components
 
 # Arbre de frames TF
 ros2 run tf2_tools view_frames

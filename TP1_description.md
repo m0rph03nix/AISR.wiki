@@ -1,5 +1,7 @@
 # TP1 - Description URDF du simplebot (~4h)
 
+Tout le monde doit partager le même modèle du robot : c'est le point de départ du projet.
+
 L'objectif est de créer le paquet `simplebot_description` qui contient le modèle URDF
 du robot. Vous partirez de zéro en construisant le modèle fichier par fichier.
 
@@ -37,21 +39,32 @@ simplebot_description/
 ### 1. Créer le paquet et récupérer les dépendances
 
 ```bash
-cd ~/ws2026/src
+cd ~/student_ws/src
 ros2 pkg create simplebot_description --build-type ament_cmake
 ```
 
 Supprimer les dossiers `src/` et `include/` (paquet de description uniquement).
-Créer le dossier `urdf/`.
+Créer les dossiers `urdf/` et `launch/`.
 
-Ajoutez les dépendances. Dans `~/ws2026/src` faites `git clone git@github.com:m0rph03nix/AISR.git` (récupérer les paquets en lien avec le sharp)
+Les paquets fournis (capteurs Sharp, plateau, bras) sont déjà dans votre workspace, voir la
+[mise en place](Home#mise-en-place).
+
+Dans `package.xml`, déclarer ce dont le paquet a besoin à l'exécution :
+
+```xml
+<exec_depend>rangingrob_description</exec_depend>
+<exec_depend>xacro</exec_depend>
+<exec_depend>robot_state_publisher</exec_depend>
+<exec_depend>joint_state_publisher_gui</exec_depend>
+<exec_depend>rviz2</exec_depend>
+```
 
 ### 2. CMakeLists.txt
 
-Ajouter le dossier `urdf` à l'installation avant toute compilation :
+Ajouter les dossiers `urdf` et `launch` à l'installation avant toute compilation :
 
 ```cmake
-install(DIRECTORY urdf
+install(DIRECTORY urdf launch
   DESTINATION share/${PROJECT_NAME}
 )
 ```
@@ -113,31 +126,30 @@ Dimensions clés à utiliser comme propriétés xacro :
 Points d'attention :
 - `base_footprint` (link sans géométrie) doit être le parent de `base_link`, à hauteur du sol
 - `base_link` est à la hauteur de l'axe des roues (z = rayon des roues)
+- Le châssis mesure 8 cm de haut : décaler son visuel et sa collision de `z=+0.02` par rapport
+  à `base_link`, sinon il traverse le sol
+- Placer la roulette à l'arrière et sous le châssis : `caster_joint` en `xyz="-0.08 0 -0.02"`
 - Les joints des roues sont de type `continuous` avec axis `0 1 0`
+- Le visuel des roues est un cylindre, mais leur **collision est une sphère** de même rayon
 - La roulette est un joint `fixed` (pas de contrôle)
 
-Tester le modèle minimal (après avoir complété la [section 2](#2-cmakeliststxt) et compilé) :
-
-```bash
-colcon build --packages-select simplebot_description 
-source install/setup.bash
-ros2 launch urdf_tutorial display.launch.py \
-  model:=$(ros2 pkg prefix simplebot_description)/share/simplebot_description/urdf/simplebot.urdf.xacro
-```
-
-⚠️ Ce test nécessite que les sections 5 et 6 soient également terminées : xacro résout tous les `<xacro:include>` au moment du parsing, donc `sensors.xacro` et `simplebot.urdf.xacro` doivent exister.
-De plus, `simplebot.urdf.xacro` inclut `ros2_control_mockup.urdf.xacro` (créé en TP2). Créer un fichier vide stub pour débloquer le test :
-```bash
-touch urdf/ros2_control_mockup.urdf.xacro
-# Contenu minimal : <robot xmlns:xacro="http://www.ros.org/wiki/xacro"/>
-```
+⚠️ Une collision cylindrique touche le sol par les bords de la roue. Dans Gazebo, la voie effective
+tombe alors de 17 à 15 cm, et le robot tourne 13 % de plus que ce que croit l'odométrie. Une sphère
+touche le sol en un seul point, au milieu de la roue.
 
 ### 5. sensors.xacro - Capteurs Sharp
 
-Créer `urdf/sensors.xacro` avec trois frames Sharp :
-- `sharp_left_frame`   : avant-gauche, orienté à +45 degrés (rpy="0 0 0.7854")
-- `sharp_right_frame`  : avant-droit,  orienté à -45 degrés (rpy="0 0 -0.7854")
-- `sharp_center_frame` : avant-centre, orienté droit devant  (rpy="0 0 0")
+Créer `urdf/sensors.xacro` avec trois frames Sharp, reliées à `base_link` par des joints `fixed` :
+
+| Frame | xyz (m) | Orientation |
+|---|---|---|
+| `sharp_left_frame` | 0.10 0.07 0.03 | +60 degrés (`rpy="0 0 1.0472"`) |
+| `sharp_right_frame` | 0.10 -0.07 0.03 | -60 degrés (`rpy="0 0 -1.0472"`) |
+| `sharp_center_frame` | 0.10 0 0.03 | droit devant (`rpy="0 0 0"`) |
+
+📝 Les capteurs latéraux sont à ±60 degrés pour voir les murs d'un couloir de 36 cm.
+Calculer la distance mesurée par `sharp_left` quand le robot est centré, puis la comparer à la
+portée du capteur. Que se passerait-il à ±45 degrés, ou dans un couloir de 42 cm ?
 
 Le mesh STL du capteur est fourni par le paquet `rangingrob_description` :
 
@@ -156,11 +168,8 @@ L'`origin` du visuel compense le décalage du centre du mesh (valeurs tirées de
 
 💡 Le STL est en millimètres (fichier CAO), d'où le `scale="0.001 0.001 0.001"`.
 
-⚠️ Le mesh est fourni par `rangingrob_description`. Ce paquet doit être buildé et sourcé pour que `robot_state_publisher` et RViz le trouvent :
-```bash
-colcon build --packages-select rangingrob_description
-source install/setup.bash
-```
+⚠️ Le mesh est fourni par `rangingrob_description`, qui doit être compilé et sourcé pour que
+`robot_state_publisher` et RViz le trouvent.
 
 ### 6. simplebot.urdf.xacro - Fichier principal
 
@@ -182,14 +191,27 @@ source install/setup.bash
 💡 La dernière ligne utilise la substitution xacro dans le nom de fichier pour inclure
 automatiquement le bon bloc `ros2_control` selon l'argument `hardware_type`.
 
-### 7. Créer un launch file de visualisation
+⚠️ xacro résout tous les `<xacro:include>` à l'analyse. `ros2_control_mockup.urdf.xacro` sera
+écrit au TP2 : créer dès maintenant un fichier minimal, car un fichier vide provoque une erreur.
 
-⚠️ Avant de compiler et tester ce launch file, ajouter `launch` à l'installation dans le [CMakeLists.txt (section 2)](#2-cmakeliststxt), sinon `get_package_share_directory` ne trouvera pas le fichier :
-```cmake
-install(DIRECTORY urdf launch
-  DESTINATION share/${PROJECT_NAME}
-)
+```bash
+cat > urdf/ros2_control_mockup.urdf.xacro <<'EOF'
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro"/>
+EOF
 ```
+
+Tester le modèle :
+
+```bash
+cd ~/student_ws
+colcon build --packages-select rangingrob_description simplebot_description
+source install/setup.bash
+ros2 launch urdf_tutorial display.launch.py \
+  model:=$(ros2 pkg prefix simplebot_description)/share/simplebot_description/urdf/simplebot.urdf.xacro
+```
+
+### 7. Créer un launch file de visualisation
 
 Créer `simplebot_description/launch/display.launch.py` qui :
 - Génère l'URDF avec xacro (argument `hardware_type:=mockup`)
@@ -198,6 +220,8 @@ Créer `simplebot_description/launch/display.launch.py` qui :
 - Lance `rviz2`
 
 ```python
+import os
+
 import xacro
 from ament_index_python.packages import get_package_share_directory
 from launch_ros.actions import Node
@@ -208,7 +232,7 @@ robot_desc = xacro.process_file(xacro_file, mappings={'hardware_type': 'mockup'}
 ```
 
 📝 Faire une capture d'écran de votre robot dans RViz avec les axes TF visibles.
-Vérifier que `sharp_left_frame` et `sharp_right_frame` sont en diagonale à 45 degrés,
+Vérifier que `sharp_left_frame` et `sharp_right_frame` sont orientés à ±60 degrés,
 et que `sharp_center_frame` pointe droit devant.
 
 ### 8. Vérifier le modèle

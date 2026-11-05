@@ -9,11 +9,51 @@ passer sans modification de code d'une simulation à un robot réel.
 
 ---
 
+## Le projet
+
+Ces TP s'inspirent d'un besoin courant dans l'industrie : un robot mobile va chercher des pièces à un
+poste de chargement équipé d'un bras, et les livre dans un atelier.
+
+Il s'agit d'une **maquette pédagogique**. Pour des raisons de coût et de simplicité, la solution
+présentée est volontairement minimaliste, et elle n'est pas soumise aux mêmes contraintes qu'une
+installation réelle :
+
+| | Dans un atelier réel | Dans ce TP |
+|---|---|---|
+| Robot mobile | AGV ou AMR industriel | simplebot, deux moteurs Dynamixel |
+| Perception | Lidars, scrutateurs de sécurité | 3 capteurs infrarouges de 15 cm de portée |
+| Bras | Robot 6 axes avec préhenseur adapté | Bras SCARA 2 axes et électroaimant |
+| Charge | Bacs, palettes, plusieurs kilos ou plus | Une pièce de monnaie |
+| Sécurité | Analyse de risques, normes (ISO 3691-4, ISO 10218) | Aucune certification, vitesse très faible |
+| Supervision | Gestion de flotte, lien avec le système de production | Un script de mission |
+
+Les composants changent, mais la démarche reste la même, et c'est elle que vous allez pratiquer.
+Vous êtes l'équipe d'intégration, face à des contraintes qu'on retrouve dans tout projet robotique :
+
+- **Le matériel est rare** : il y a un seul plateau et un seul bras par salle, à partager entre tous
+  les groupes. Il faut pouvoir avancer sans eux.
+- **Une erreur coûte cher** : un algorithme doit être validé avant de toucher le vrai robot.
+- **Les sous-systèmes ont des origines différentes** : capteurs maison, moteurs Dynamixel, bras.
+  Chacun doit pouvoir évoluer ou être remplacé sans tout réécrire.
+
+Chaque TP répond à l'une de ces contraintes :
+
+| TP | Besoin | Réponse d'architecture |
+|---|---|---|
+| TP1 | Tout le monde doit travailler sur le même robot | Un modèle URDF commun |
+| TP2 | Avancer sans matériel | Un matériel simulé derrière `ros2_control` |
+| TP3 | Valider sans risque | La simulation physique, avec les mêmes contrôleurs |
+| TP4 | Passer au vrai robot | Changer de plugin, pas de code |
+| TP5 | Se déplacer seul | Brancher Nav2 sur les interfaces existantes |
+| TP6 | Coordonner le robot et le poste | Un service simple entre les sous-systèmes |
+
+---
+
 ## Le robot : simplebot
 
 Base mobile différentielle équipée de :
 - 2 roues motrices Dynamixel AX-12A
-- 3 capteurs de proximité Sharp GP2Y0A51SK0F (2 en diagonale avant à 45 deg, 1 droit devant)
+- 3 capteurs de proximité Sharp GP2Y0A51SK0F (2 latéraux avant à ±60 deg, 1 droit devant)
 
 ---
 
@@ -25,6 +65,7 @@ Base mobile différentielle équipée de :
 - Intégrer la simulation Gazebo Harmonic
 - Déployer sur le robot réel
 - Naviguer en autonomie avec Nav2 (AMCL + planification de trajectoire)
+- Coordonner plusieurs sous-systèmes à travers des interfaces simples
 
 ---
 
@@ -35,24 +76,62 @@ Base mobile différentielle équipée de :
 | [TP1 - Description URDF](TP1_description) | Créer `simplebot_description` | ~4h |
 | [TP2 - Mockup ros2_control](TP2_mockup) | Tester sans matériel | ~2h |
 | [TP3 - Simulation Gazebo](TP3_gazebo) | Intégrer Gazebo Harmonic | ~4h |
-| [TP4 - Hardware réel](TP4_hardware) | Déployer sur le robot | ~4h |
-| [TP5 - Navigation Nav2](TP5_nav2) | Naviguer en autonomie dans une mini-arène | ~4h |
+| [TP4 - Hardware réel](TP4_hardware) | Déployer sur le robot ou sur un banc | ~4h |
+| [TP5 - Navigation Nav2](TP5_nav2) | Naviguer en autonomie dans le mini-entrepôt, dans Gazebo | ~2h |
+| [TP6 - Livraison](TP6_scara) | Intégrer le poste de chargement et livrer, dans Gazebo | ~2h |
 
 ## Aide
 
 - [Comprendre ros2_control](Help_ros2_control.md)
+- [Paquets à installer](Help_apt_install.md)
 
 ---
 
-## Prérequis système
+## Mise en place
 
-Déjà installé sur les ordis de l'école...
+Tout ce qui est ROS (compilation, simulation, nœuds) tourne dans un conteneur Docker. Tout ce qui est
+git se fait sur la machine hôte. Votre workspace est sur l'hôte, et il est monté dans le conteneur.
+
+**1. Récupérer l'image et le script de lancement**
 
 ```bash
-sudo apt install ros-jazzy-ros2-control ros-jazzy-ros2-controllers
-sudo apt install ros-jazzy-ros-gz ros-jazzy-gz-ros2-control
-sudo apt install ros-jazzy-rviz2
+docker pull registry.gitlab.com/cpelyon/rob_ressources/cpe_tps_robotique.docker
+mkdir -p ~/student_ws && cd ~/student_ws
+wget https://gitlab.com/cpelyon/rob_ressources/cpe_tps_robotique.docker/-/raw/main/run_tp.sh
+chmod +x run_tp.sh
 ```
+
+**2. Créer le workspace à partir de votre dépôt de rendu**
+
+Votre dépôt de rendu est le dossier `src/`. Sur l'hôte, ajouter les paquets du TP :
+
+```bash
+git clone <lien de votre dépôt de rendu> src
+cd src
+git subtree add --prefix=AISR https://github.com/m0rph03nix/AISR.git master --squash
+git subtree add --prefix=dynamixel_hardware https://github.com/m0rph03nix/dynamixel_hardware.git jazzy --squash
+git subtree add --prefix=dynamixel-workbench https://github.com/ROBOTIS-GIT/dynamixel-workbench.git jazzy --squash
+git subtree add --prefix=scara_cpe_4students https://github.com/m0rph03nix/scara_cpe_4students.git ros2-jazzy-harmonic --squash
+git push
+```
+
+**3. Lancer le conteneur et compiler**
+
+```bash
+cd ~/student_ws
+./run_tp.sh
+```
+
+Le script vérifie le workspace, ouvre un terminal dans le conteneur, et un nouveau terminal à chaque
+appel. Dans le conteneur :
+
+```bash
+cd ~/student_ws
+colcon build --symlink-install
+source install/setup.bash
+```
+
+Sur votre propre machine sans Docker, voir [Paquets à installer](Help_apt_install.md).
 
 ## Organisation des groupes 👬
 
