@@ -1,22 +1,15 @@
 # Architecture et intégration de systèmes robotiques 
 
-Bienvenue sur le wiki des travaux pratiques **simplebot** du module
-**Architecture et intégration de systèmes robotiques**.
 
-L'objectif de ces TP est de construire pas à pas l'intégration d'un robot différentiel
-simple dans ROS2, en découvrant comment `ros2_control` abstrait le hardware et permet de
-passer sans modification de code d'une simulation à un robot réel.
+L'objectif de ces TPs est de construire pas à pas l'intégration d'un robot différentiel simple dans ROS2, en découvrant comment `ros2_control` abstrait le hardware et permet de passer sans modification de code d'une simulation à un robot réel.
 
 ---
 
 ## Le projet
 
-Ces TP s'inspirent d'un besoin courant dans l'industrie : un robot mobile va chercher des pièces à un
-poste de chargement équipé d'un bras, et les livre dans un atelier.
+Ces TP s'inspirent d'un besoin courant dans l'industrie : un robot mobile va chercher des pièces à un poste de chargement équipé d'un bras, et les livre dans un atelier.
 
-Il s'agit d'une **maquette pédagogique**. Pour des raisons de coût et de simplicité, la solution
-présentée est volontairement minimaliste, et elle n'est pas soumise aux mêmes contraintes qu'une
-installation réelle :
+Il s'agit d'une **maquette pédagogique**. Pour des raisons de simplicité et de coût, la solution présentée est volontairement minimaliste, et elle n'est pas soumise aux mêmes contraintes qu'une installation réelle :
 
 | | Dans un atelier réel | Dans ce TP |
 |---|---|---|
@@ -30,11 +23,9 @@ installation réelle :
 Les composants changent, mais la démarche reste la même, et c'est elle que vous allez pratiquer.
 Vous êtes l'équipe d'intégration, face à des contraintes qu'on retrouve dans tout projet robotique :
 
-- **Le matériel est rare** : il y a un seul plateau et un seul bras par salle, à partager entre tous
-  les groupes. Il faut pouvoir avancer sans eux.
+- **Le matériel n'est pas toujours dispo** 
 - **Une erreur coûte cher** : un algorithme doit être validé avant de toucher le vrai robot.
-- **Les sous-systèmes ont des origines différentes** : capteurs maison, moteurs Dynamixel, bras.
-  Chacun doit pouvoir évoluer ou être remplacé sans tout réécrire.
+- **Les sous-systèmes ont des origines différentes** 
 
 Chaque TP répond à l'une de ces contraintes :
 
@@ -45,7 +36,7 @@ Chaque TP répond à l'une de ces contraintes :
 | TP3 | Valider sans risque | La simulation physique, avec les mêmes contrôleurs |
 | TP4 | Passer au vrai robot | Changer de plugin, pas de code |
 | TP5 | Se déplacer seul | Brancher Nav2 sur les interfaces existantes |
-| TP6 | Coordonner le robot et le poste | Un service simple entre les sous-systèmes |
+| TP6 | Coordonner le robot et un poste de logistique | Un service simple entre les sous-systèmes |
 
 ---
 
@@ -80,7 +71,7 @@ Le plateau des TP5 et TP6 : un mini-entrepôt de 1,56 × 1,18 m, avec un poste d
 
 | TP | Contenu | Durée estimée |
 |---|---|---|
-| [TP1 - Description URDF](TP1_description) | Créer `simplebot_description` | ~4h |
+| [TP1 - Description URDF](TP1_description) | Créer `simplebot_description` | ~2h |
 | [TP2 - Mockup ros2_control](TP2_mockup) | Tester sans matériel | ~2h |
 | [TP3 - Simulation Gazebo](TP3_gazebo) | Intégrer Gazebo Harmonic | ~4h |
 | [TP4 - Hardware réel](TP4_hardware) | Déployer sur le robot ou sur un banc | ~4h |
