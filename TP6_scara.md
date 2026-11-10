@@ -66,6 +66,10 @@ Le paquet `simplebot_warehouse` fournit la classe `Robot`, qui regroupe les acti
 | `leave_dock()` | Sort de l'alcôve en marche arrière |
 | `load_coin()` | Appelle `/station/load_coin` et renvoie `True` si la pièce est chargée |
 
+La mission à écrire, pour `ORDERS = ['zone 1', 'zone 2']` :
+
+![Mission de livraison sur le plateau](img/tp6_mission.png)
+
 Créer `scripts/delivery.py` dans `simplebot_bringup` :
 
 ```python
@@ -139,6 +143,8 @@ ros2 launch scara_station moveit_rviz.launch.py
 ```
 
 Dans le panneau **MotionPlanning**, déplacer l'effecteur, cliquer sur **Plan**, puis sur **Execute**.
+
+![Panneau MotionPlanning et bras SCARA dans RViz](img/tp6_moveit.png)
 
 📝 Lire les méthodes `move` et `move_with_moveit` de `scara_arm.py`. Dans le premier cas, votre code
 calcule les angles. Que demande-t-on à MoveIt dans le second ? Dans quels cas sa mise en place se

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="430" viewBox="0 0 820 430" font-family="DejaVu Sans, Arial, sans-serif" font-size="14">
+  <rect width="820" height="430" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+
+  <!-- PC -->
+  <rect x="20" y="130" width="130" height="120" rx="8" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+  <text x="85" y="182" text-anchor="middle" font-weight="bold">PC</text>
+  <text x="85" y="202" text-anchor="middle" font-size="12" fill="#444">conteneur ROS</text>
+
+  <!-- Chaîne Dynamixel -->
+  <line x1="150" y1="150" x2="230" y2="80" stroke="#555" stroke-width="2"/>
+  <text x="20" y="70" font-size="12" fill="#444">USB</text>
+  <text x="20" y="88" font-size="12" fill="#2a64c5">dynamixel_port</text>
+  <rect x="230" y="50" width="120" height="60" rx="8" fill="#e8f0fd" stroke="#2a64c5" stroke-width="2"/>
+  <text x="290" y="77" text-anchor="middle" font-weight="bold">U2D2</text>
+  <text x="290" y="96" text-anchor="middle" font-size="12" fill="#444">USB / TTL</text>
+
+  <line x1="350" y1="80" x2="440" y2="80" stroke="#2a64c5" stroke-width="3"/>
+  <line x1="580" y1="80" x2="640" y2="80" stroke="#2a64c5" stroke-width="3"/>
+  <text x="395" y="70" text-anchor="middle" font-size="12" fill="#2a64c5">bus TTL</text>
+  <rect x="440" y="50" width="140" height="60" rx="8" fill="#e8f0fd" stroke="#2a64c5" stroke-width="2"/>
+  <text x="510" y="77" text-anchor="middle" font-weight="bold">AX-12A  ID 1</text>
+  <text x="510" y="96" text-anchor="middle" font-size="12" fill="#444">roue gauche</text>
+  <rect x="640" y="50" width="160" height="60" rx="8" fill="#e8f0fd" stroke="#2a64c5" stroke-width="2"/>
+  <text x="720" y="77" text-anchor="middle" font-weight="bold">AX-12A  ID 2</text>
+  <text x="720" y="96" text-anchor="middle" font-size="12" fill="#444">roue droite, invert</text>
+
+  <rect x="340" y="140" width="110" height="36" rx="6" fill="#fff4e0" stroke="#c77700" stroke-width="2"/>
+  <text x="395" y="163" text-anchor="middle" font-weight="bold" fill="#8a5200">Alim 12 V</text>
+  <line x1="395" y1="140" x2="395" y2="84" stroke="#c77700" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- Chaîne capteurs -->
+  <line x1="150" y1="230" x2="230" y2="300" stroke="#555" stroke-width="2"/>
+  <text x="20" y="300" font-size="12" fill="#444">USB</text>
+  <text x="20" y="318" font-size="12" fill="#2e8b3d">serial_port_sensors</text>
+  <rect x="230" y="260" width="150" height="90" rx="8" fill="#eaf6ec" stroke="#2e8b3d" stroke-width="2"/>
+  <text x="305" y="290" text-anchor="middle" font-weight="bold">ESP32</text>
+  <text x="305" y="309" text-anchor="middle" font-size="12" fill="#444">TTGO T-Display</text>
+  <text x="305" y="328" text-anchor="middle" font-size="11" fill="#444">CSV gauche,droit,centre</text>
+
+  <g font-size="12">
+    <polyline points="380,275 480,275 560,234" fill="none" stroke="#2e8b3d" stroke-width="2"/>
+    <polyline points="380,305 480,305 560,295" fill="none" stroke="#2e8b3d" stroke-width="2"/>
+    <polyline points="380,335 480,335 560,356" fill="none" stroke="#2e8b3d" stroke-width="2"/>
+    <text x="400" y="269" fill="#2e8b3d">GPIO 36</text>
+    <text x="400" y="299" fill="#2e8b3d">GPIO 39</text>
+    <text x="400" y="329" fill="#2e8b3d">GPIO 34</text>
+  </g>
+  <rect x="560" y="215" width="160" height="38" rx="6" fill="#eaf6ec" stroke="#2e8b3d" stroke-width="2"/>
+  <text x="640" y="239" text-anchor="middle">Sharp gauche</text>
+  <rect x="560" y="276" width="160" height="38" rx="6" fill="#eaf6ec" stroke="#2e8b3d" stroke-width="2"/>
+  <text x="640" y="300" text-anchor="middle">Sharp droit</text>
+  <rect x="560" y="337" width="160" height="38" rx="6" fill="#eaf6ec" stroke="#2e8b3d" stroke-width="2"/>
+  <text x="640" y="361" text-anchor="middle">Sharp centre</text>
+  <text x="230" y="400" font-size="12" fill="#444">Chaque Sharp : alimenté en 5 V, condensateur de 10 µF au plus près, sortie à vérifier sous 3,3 V</text>
+</svg>

@@ -3,7 +3,9 @@
 Tout le monde doit partager le même modèle du robot : c'est le point de départ du projet.
 
 L'objectif est de créer le paquet `simplebot_description` qui contient le modèle URDF
-du robot. Vous partirez de zéro en construisant le modèle fichier par fichier.
+du robot, fichier par fichier. Le résultat attendu :
+
+![Modèle URDF à obtenir](img/urdf_simple.png)
 
 ---
 
@@ -147,6 +149,8 @@ Créer `urdf/sensors.xacro` avec trois frames Sharp, reliées à `base_link` par
 | `sharp_right_frame` | 0.10 -0.07 0.03 | -60 degrés (`rpy="0 0 -1.0472"`) |
 | `sharp_center_frame` | 0.10 0 0.03 | droit devant (`rpy="0 0 0"`) |
 
+![Repères du robot vus de dessus : l'axe x des Sharp, en rouge, donne la direction de mesure](img/tp1_tf.png)
+
 📝 Les capteurs latéraux sont à ±60 degrés pour voir les murs d'un couloir de 36 cm.
 Calculer la distance mesurée par `sharp_left` quand le robot est centré, puis la comparer à la
 portée du capteur. Que se passerait-il à ±45 degrés, ou dans un couloir de 42 cm ?
@@ -231,9 +235,8 @@ xacro_file = os.path.join(get_package_share_directory('simplebot_description'),
 robot_desc = xacro.process_file(xacro_file, mappings={'hardware_type': 'mockup'}).toxml()
 ```
 
-📝 Faire une capture d'écran de votre robot dans RViz avec les axes TF visibles.
-Vérifier que `sharp_left_frame` et `sharp_right_frame` sont orientés à ±60 degrés,
-et que `sharp_center_frame` pointe droit devant.
+📝 Faire une capture d'écran de votre robot dans RViz avec les axes TF visibles, et la comparer à
+celle de la section 5.
 
 ### 8. Vérifier le modèle
 

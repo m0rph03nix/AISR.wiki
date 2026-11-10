@@ -171,9 +171,9 @@ Créer `worlds/simplebot_world.sdf`. Points clés :
 <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
 ```
 
-Placer trois obstacles colorés à environ 10 cm devant chaque capteur.
-Les capteurs latéraux sont orientés à ±60 degrés :
-(0.5, +0.866) pour le gauche, (0.5, -0.866) pour le droit, (1, 0) pour le centre.
+Placer un obstacle coloré à moins de 15 cm devant chaque capteur, dans son axe :
+
+![Trois obstacles devant les capteurs, dans Gazebo](img/tp3_gazebo.png)
 
 ⚠️ Ne pas mettre de section `<gui>` dans le SDF. Sur les machines Optimus (NVIDIA + Intel),
 MinimalScene avec ogre2 provoque un écran blanc. Laisser Gazebo utiliser sa config GUI par défaut.

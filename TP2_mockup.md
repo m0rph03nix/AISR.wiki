@@ -318,7 +318,9 @@ ros2 topic echo /range_sensor_broadcaster_right/range
 ros2 topic echo /range_sensor_broadcaster_center/range
 ```
 
-Vérifier dans RViz que les trois cônes de range s'affichent dans les bonnes directions.
+Résultat attendu dans RViz, vu de dessus :
+
+![Les trois mesures injectées, affichées par RViz](img/tp2_ranges.png)
 
 📝 Que se passe-t-il si on envoie une valeur hors plage (ex. `data: [0.50, 0.50, 0.50]`) ?
 Le `RangeSensorBroadcaster` filtre-t-il les valeurs ? Ou est-ce le hardware interface ?
@@ -340,8 +342,10 @@ ros2 topic pub -r 10 /diff_drive_controller/cmd_vel \
 💡 Sans nouvelle commande pendant `cmd_vel_timeout` (0,5 s par défaut), le contrôleur arrête le
 robot : il faut donc publier en continu.
 
-💡 Dans RViz, activez l'affichage `Odometry` sur le topic `/diff_drive_controller/odom`.
-Le robot se "déplace" virtuellement dans l'espace de navigation.
+💡 Dans RViz, ajouter l'affichage `Odometry` sur le topic `/diff_drive_controller/odom`. Avec une
+commande qui avance et tourne à la fois, le robot décrit un cercle, sans aucun matériel :
+
+![Odométrie du mockup : 0,1 m/s et 0,5 rad/s pendant quelques secondes](img/tp2_odom.png)
 
 📝 Publiez une commande de rotation, puis changez la fixed frame RViz de `odom` à `base_link`.
 Que se passe-t-il ? Qu'est-ce que cela révèle sur le rôle de la frame `odom` ?

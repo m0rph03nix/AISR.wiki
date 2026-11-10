@@ -34,11 +34,14 @@ compter les tours de roue.
 | Sharp GP2Y0A51SK0F | 3 | Alimenté en 5 V, condensateur d'au moins 10 µF près de chaque capteur |
 | Alimentation 12V | 1 | Pour les Dynamixel |
 
-Les 3 capteurs sont connectés sur le même ESP32 (GPIO 36/39/34).
-Le firmware envoie les 3 distances en CSV sur un seul port série.
+![Câblage : deux ports série, un pour les moteurs, un pour les capteurs](img/tp4_cablage.svg)
 
-⚠️ Le GP2Y0A51SK0F s'alimente entre 4,5 et 5,5 V. Avant de relier une sortie à l'ESP32, vérifier
-au multimètre qu'elle reste sous 3,3 V, obstacle à 2 cm.
+⚠️ Avant de relier une sortie Sharp à l'ESP32, vérifier au multimètre qu'elle reste sous 3,3 V,
+obstacle à 2 cm.
+
+Sur le robot complet, les pièces imprimées tiennent les moteurs et les capteurs aux positions de l'URDF :
+
+![Robot réel, avec les pièces imprimées](img/urdf_with_meshes.png)
 
 ---
 

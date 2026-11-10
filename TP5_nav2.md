@@ -11,14 +11,9 @@ L'objectif est de comprendre comment brancher une pile de navigation complète s
 TP3 fonctionnel.
 
 Le paquet `simplebot_warehouse` fournit le plateau : la carte, le monde Gazebo, les paramètres Nav2 et
-le nœud `range_to_laserscan.py`.
+le nœud `range_to_laserscan.py`. Les stations, en mètres dans le repère `map` :
 
-| Station | x (m) | y (m) |
-|---|---|---|
-| Base (position de départ) | 0.00 | 0.00 |
-| Poste de chargement | 0.76 | 0.38 |
-| Zone 1 | 1.14 | 0.76 |
-| Zone 2 | 0.38 | 0.76 |
+![Plateau vu de dessus, avec les stations](img/tp5_plateau.png)
 
 ---
 
@@ -151,9 +146,12 @@ ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose \
   "{pose: {header: {frame_id: map}, pose: {position: {x: 0.76, y: 0.38}, orientation: {w: 1.0}}}}"
 ```
 
-Essayer plusieurs stations.
+Essayer plusieurs stations. Vers la zone 1, on doit obtenir ceci : le chemin en vert, et en rose l'inflation
+de la costmap autour des murs, que le planificateur évite.
 
-📝 Faire une capture de RViz pendant le déplacement, avec la carte, le chemin et le robot.
+![Nav2 en route vers la zone 1](img/tp5_nav2.png)
+
+📝 Faire la même capture avec votre robot, vers une autre station.
 
 ---
 

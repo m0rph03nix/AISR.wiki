@@ -49,11 +49,18 @@ Chaque TP répond à l'une de ces contraintes :
 
 ---
 
-## Le robot : simplebot
+## Le robot et le plateau
 
-Base mobile différentielle équipée de :
-- 2 roues motrices Dynamixel AX-12A
-- 3 capteurs de proximité Sharp GP2Y0A51SK0F (2 latéraux avant à ±60 deg, 1 droit devant)
+Le simplebot : deux roues motrices Dynamixel AX-12A et trois capteurs Sharp GP2Y0A51SK0F (un droit
+devant, deux à ±60°). À gauche, le modèle que vous écrirez au TP1. À droite, le robot réel.
+
+| Modèle du TP1 | Robot réel |
+|---|---|
+| ![Modèle URDF du TP1](img/urdf_simple.png) | ![Robot réel, pièces imprimées](img/urdf_with_meshes.png) |
+
+Le plateau des TP5 et TP6 : un mini-entrepôt de 1,56 × 1,18 m, avec un poste de chargement dans l'alcôve.
+
+![Plateau dans Gazebo](img/plateau.png)
 
 ---
 
