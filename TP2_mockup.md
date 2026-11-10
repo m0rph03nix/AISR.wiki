@@ -5,7 +5,7 @@ Le matériel est rare : ce TP vous permet d'avancer sans robot.
 L'objectif est de faire tourner les contrôleurs du robot sans matériel ni simulateur. Le mockup
 est un faux matériel : vu des contrôleurs, il se comporte comme le vrai.
 
-Avant de commencer : lire [Comprendre ros2_control](Help_ros2_control.md).
+Avant de commencer : lire [Comprendre ros2_control](Help_ros2_control).
 
 ---
 
@@ -97,7 +97,7 @@ Remplacer le contenu de `urdf/ros2_control_mockup.urdf.xacro` :
 comprendre, regarder la position des roues dans `/joint_states`.
 
 📝 Pourquoi le type est-il `"system"` et non `"sensor"` pour `mock_components/GenericSystem` ?
-Consultez la [page d'aide](Help_ros2_control.md).
+Consultez la [page d'aide](Help_ros2_control).
 
 ### 2. Créer le paquet simplebot_bringup
 

@@ -89,8 +89,8 @@ Le plateau des TP5 et TP6 : un mini-entrepôt de 1,56 × 1,18 m, avec un poste d
 
 ## Aide
 
-- [Comprendre ros2_control](Help_ros2_control.md)
-- [Paquets à installer](Help_apt_install.md)
+- [Comprendre ros2_control](Help_ros2_control)
+- [Paquets à installer](Help_apt_install)
 
 ---
 
@@ -138,7 +138,7 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-Sur votre propre machine sans Docker, voir [Paquets à installer](Help_apt_install.md).
+Sur votre propre machine sans Docker, voir [Paquets à installer](Help_apt_install).
 
 ## Organisation des groupes 👬
 
