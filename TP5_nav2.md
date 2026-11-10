@@ -127,7 +127,7 @@ ros2 launch simplebot_bringup nav2.launch.py
 
 ### 3. Vérifier la chaîne
 
-Attendre que le terminal affiche `Managed nodes are active`, puis vérifier :
+Attendre que le terminal affiche `Managed nodes are active` : Nav2 est prêt. Vérifier ensuite :
 
 ```bash
 ros2 control list_controllers

@@ -2,8 +2,8 @@
 
 Le matériel est rare : ce TP vous permet d'avancer sans robot.
 
-L'objectif est de tester l'architecture `ros2_control` sans aucun matériel ni simulateur.
-Le mockup remplace le hardware par un composant générique qui expose les mêmes interfaces.
+L'objectif est de faire tourner les contrôleurs du robot sans matériel ni simulateur. Le mockup
+est un faux matériel : vu des contrôleurs, il se comporte comme le vrai.
 
 Avant de commencer : lire [Comprendre ros2_control](Help_ros2_control.md).
 
@@ -11,10 +11,9 @@ Avant de commencer : lire [Comprendre ros2_control](Help_ros2_control.md).
 
 ## Le principe du mockup
 
-`mock_components/GenericSystem` est un plugin `hardware_interface::SystemInterface` qui :
-- Expose toutes les interfaces déclarées dans l'URDF (commande ET état)
-- Avec `mock_sensor_commands=true`, crée une interface de commande miroir pour chaque capteur,
-  permettant d'y écrire des valeurs depuis l'extérieur
+Le mockup s'appelle `mock_components/GenericSystem`. Il renvoie chaque commande telle quelle comme
+mesure : une consigne de vitesse de roue devient une vitesse mesurée. Pour les capteurs, il n'y a
+rien à mesurer : l'option `mock_sensor_commands` permet d'écrire leurs valeurs à la main.
 
 ```mermaid
 flowchart LR
@@ -94,9 +93,8 @@ Remplacer le contenu de `urdf/ros2_control_mockup.urdf.xacro` :
 </robot>
 ```
 
-📝 Retirer `calculate_dynamics`, recompiler et refaire la section 7. Que devient l'odométrie ?
-Regarder `/joint_states` et expliquer pourquoi, sachant que `diff_drive_controller` calcule
-l'odométrie à partir de la position des roues.
+📝 Retirer `calculate_dynamics`, recompiler et refaire la section 7. Que devient l'odométrie ? Pour
+comprendre, regarder la position des roues dans `/joint_states`.
 
 📝 Pourquoi le type est-il `"system"` et non `"sensor"` pour `mock_components/GenericSystem` ?
 Consultez la [page d'aide](Help_ros2_control.md).
@@ -132,9 +130,8 @@ Dans `package.xml`, déclarer les dépendances d'exécution :
 
 ### 3. controllers.yaml
 
-Créer `config/controllers.yaml` en respectant le format Jazzy :
-le `type` de chaque contrôleur doit être imbriqué sous
-`controller_manager.ros__parameters.<nom>.type`.
+Créer `config/controllers.yaml`. La première partie liste les contrôleurs et leur type, la suite
+donne les réglages de chacun :
 
 ```yaml
 controller_manager:
@@ -196,19 +193,16 @@ range_sensor_broadcaster_center:
     radiation_type: 1
 ```
 
-⚠️ En Jazzy, passer le `robot_description` dans un `ParameterValue(content, value_type=str)`
-dans le launch file. Sans ce wrapper, le parseur YAML de ROS2 interprète le XML comme du YAML.
-
 ### 4. Launch file mockup
 
-Créer `launch/mockup.launch.py`.
+Créer `launch/mockup.launch.py`. Il démarre quatre nœuds :
 
-💡 Un seul `spawner` charge tous les contrôleurs : il attend lui-même que le
-`controller_manager` soit prêt, et le démarrage est bien plus rapide qu'avec un `spawner` par
-contrôleur.
-
-💡 Le `controller_manager` lit l'URDF sur le topic `/robot_description`, publié par
-`robot_state_publisher`. Il n'est pas nécessaire de le lui passer en paramètre.
+| Nœud | Rôle |
+|---|---|
+| `robot_state_publisher` | Publie le modèle du robot et ses repères |
+| `ros2_control_node` | Le `controller_manager`, qui fait tourner les contrôleurs |
+| `spawner` | Active les contrôleurs de la liste |
+| `rviz2` | Affiche le robot |
 
 ```python
 import os
@@ -322,8 +316,7 @@ Résultat attendu dans RViz, vu de dessus :
 
 ![Les trois mesures injectées, affichées par RViz](img/tp2_ranges.png)
 
-📝 Que se passe-t-il si on envoie une valeur hors plage (ex. `data: [0.50, 0.50, 0.50]`) ?
-Le `RangeSensorBroadcaster` filtre-t-il les valeurs ? Ou est-ce le hardware interface ?
+📝 Envoyer une valeur hors de la portée du capteur : `data: [0.50, 0.50, 0.50]`. Est-elle refusée ?
 
 ### 7. Déplacer le robot virtuellement
 
@@ -339,13 +332,13 @@ ros2 topic pub -r 10 /diff_drive_controller/cmd_vel \
   "{header: {frame_id: 'base_link'}, twist: {angular: {z: 0.5}}}"
 ```
 
-💡 Sans nouvelle commande pendant `cmd_vel_timeout` (0,5 s par défaut), le contrôleur arrête le
-robot : il faut donc publier en continu.
+Par sécurité, le contrôleur arrête le robot s'il ne reçoit plus de commande pendant 0,5 s. D'où
+l'option `-r 10`, qui publie la commande 10 fois par seconde.
 
-💡 Dans RViz, ajouter l'affichage `Odometry` sur le topic `/diff_drive_controller/odom`. Avec une
-commande qui avance et tourne à la fois, le robot décrit un cercle, sans aucun matériel :
+Dans RViz, ajouter l'affichage `Odometry` sur le topic `/diff_drive_controller/odom`. Avec une
+commande qui avance et tourne à la fois, le robot décrit un cercle :
 
 ![Odométrie du mockup : 0,1 m/s et 0,5 rad/s pendant quelques secondes](img/tp2_odom.png)
 
-📝 Publiez une commande de rotation, puis changez la fixed frame RViz de `odom` à `base_link`.
-Que se passe-t-il ? Qu'est-ce que cela révèle sur le rôle de la frame `odom` ?
+📝 Faire tourner le robot, puis passer la Fixed Frame de RViz de `odom` à `base_link`. Que
+voit-on ? À quoi sert le repère `odom` ?

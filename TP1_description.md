@@ -11,11 +11,8 @@ du robot, fichier par fichier. Le résultat attendu :
 
 ## Comprendre la structure multi-fichiers xacro
 
-Un URDF complexe est découpé en plusieurs fichiers `.xacro` inclus les uns dans les autres.
-Cela permet de réutiliser des pièces (base mobile, capteurs) et de maintenir chaque partie
-indépendamment.
-
-Structure cible du paquet :
+Le modèle est découpé en plusieurs fichiers `.xacro`, un par partie du robot, que le fichier
+principal rassemble. Structure à obtenir :
 
 ```
 simplebot_description/
@@ -31,8 +28,8 @@ simplebot_description/
     └── simplebot.urdf.xacro             # fichier principal, inclut tout
 ```
 
-💡 Le fichier principal `simplebot.urdf.xacro` prend un argument `hardware_type`
-(mockup | gazebo | hardware) et inclut le bloc `ros2_control` correspondant.
+Les trois fichiers `ros2_control_*` décrivent le matériel du robot : faux au TP2, simulé au TP3, réel
+au TP4. Le fichier principal choisit lequel inclure, selon l'argument `hardware_type`.
 
 ---
 
@@ -63,16 +60,14 @@ Dans `package.xml`, déclarer ce dont le paquet a besoin à l'exécution :
 
 ### 2. CMakeLists.txt
 
-Ajouter les dossiers `urdf` et `launch` à l'installation avant toute compilation :
+Sans ces lignes, `colcon build` ne copie pas les fichiers `urdf` et `launch`, et ROS ne les trouve
+pas :
 
 ```cmake
 install(DIRECTORY urdf launch
   DESTINATION share/${PROJECT_NAME}
 )
 ```
-
-⚠️ Cette étape est nécessaire pour que les commandes `ros2 pkg prefix` et
-`get_package_share_directory` trouvent les fichiers après `colcon build`.
 
 ### 3. common.xacro - Matériaux et macros d'inertie
 
@@ -94,8 +89,7 @@ Exemple de macro d'inertie pour une boîte :
 </xacro:macro>
 ```
 
-📝 Pourquoi fournir des macros d'inertie ? Quel problème se passe-t-il si on oublie
-les balises `<inertial>` sur un link dans Gazebo ?
+📝 Que se passe-t-il dans Gazebo si un link n'a pas de balise `<inertial>` ?
 
 ### 4. mobile_base.xacro - Châssis et roues
 
@@ -126,18 +120,13 @@ Dimensions clés à utiliser comme propriétés xacro :
 | Rayon roulette | 0.015 m |
 
 Points d'attention :
-- `base_footprint` (link sans géométrie) doit être le parent de `base_link`, à hauteur du sol
-- `base_link` est à la hauteur de l'axe des roues (z = rayon des roues)
-- Le châssis mesure 8 cm de haut : décaler son visuel et sa collision de `z=+0.02` par rapport
-  à `base_link`, sinon il traverse le sol
-- Placer la roulette à l'arrière et sous le châssis : `caster_joint` en `xyz="-0.08 0 -0.02"`
-- Les joints des roues sont de type `continuous` avec axis `0 1 0`
-- Le visuel des roues est un cylindre, mais leur **collision est une sphère** de même rayon
-- La roulette est un joint `fixed` (pas de contrôle)
-
-⚠️ Une collision cylindrique touche le sol par les bords de la roue. Dans Gazebo, la voie effective
-tombe alors de 17 à 15 cm, et le robot tourne 13 % de plus que ce que croit l'odométrie. Une sphère
-touche le sol en un seul point, au milieu de la roue.
+- `base_footprint` est au sol, sans géométrie. `base_link` est au niveau de l'axe des roues.
+- Décaler le visuel et la collision du châssis de `z=+0.02`, sinon il traverse le sol.
+- Roulette à l'arrière : `caster_joint` en `xyz="-0.08 0 -0.02"`, de type `fixed`.
+- Roues : joints `continuous`, axe `0 1 0`.
+- Roues : le visuel est un cylindre, mais la **collision est une sphère** de même rayon. Elle touche
+  le sol en un point, comme une vraie roue. Avec un cylindre, le robot tournerait mal dans Gazebo :
+  vous le vérifierez au TP3.
 
 ### 5. sensors.xacro - Capteurs Sharp
 
@@ -164,16 +153,11 @@ Le mesh STL du capteur est fourni par le paquet `rangingrob_description` :
 </geometry>
 ```
 
-L'`origin` du visuel compense le décalage du centre du mesh (valeurs tirées de rangingrob) :
+Le STL est en millimètres, d'où le `scale`. Cet `origin` place le mesh sur le repère du capteur :
 
 ```xml
 <origin xyz="-0.022073 -0.000618 -0.018921" rpy="0 0 1.5708"/>
 ```
-
-💡 Le STL est en millimètres (fichier CAO), d'où le `scale="0.001 0.001 0.001"`.
-
-⚠️ Le mesh est fourni par `rangingrob_description`, qui doit être compilé et sourcé pour que
-`robot_state_publisher` et RViz le trouvent.
 
 ### 6. simplebot.urdf.xacro - Fichier principal
 
@@ -192,11 +176,8 @@ L'`origin` du visuel compense le décalage du centre du mesh (valeurs tirées de
 </robot>
 ```
 
-💡 La dernière ligne utilise la substitution xacro dans le nom de fichier pour inclure
-automatiquement le bon bloc `ros2_control` selon l'argument `hardware_type`.
-
-⚠️ xacro résout tous les `<xacro:include>` à l'analyse. `ros2_control_mockup.urdf.xacro` sera
-écrit au TP2 : créer dès maintenant un fichier minimal, car un fichier vide provoque une erreur.
+Le fichier `ros2_control_mockup.urdf.xacro` ne sera écrit qu'au TP2, mais xacro refuse d'inclure un
+fichier absent. Créer dès maintenant une version presque vide :
 
 ```bash
 cat > urdf/ros2_control_mockup.urdf.xacro <<'EOF'
@@ -240,7 +221,8 @@ celle de la section 5.
 
 ### 8. Vérifier le modèle
 
-⚠️ `ros2 run tf2_tools view_frames` nécessite un système en cours d'exécution publiant les TF. Lancer d'abord `display.launch.py` (section 7) dans un autre terminal.
+Laisser `display.launch.py` tourner dans un autre terminal : `view_frames` écoute le robot en
+fonctionnement.
 
 ```bash
 # Afficher l'arbre de frames TF (système en cours d'exécution requis)

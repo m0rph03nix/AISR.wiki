@@ -2,8 +2,8 @@
 
 Vient le passage au vrai robot : seul le plugin matériel doit changer.
 
-L'objectif est de déployer le même système sur le matériel réel. Le code des contrôleurs et la
-configuration YAML sont **identiques** aux modes mockup et Gazebo.
+L'objectif est de faire tourner le même système sur le matériel. Les contrôleurs et leur
+configuration ne changent pas : seul le bloc `ros2_control` de l'URDF est nouveau.
 
 ---
 
@@ -19,8 +19,8 @@ logicielle est exactement la même : seuls les essais de déplacement changent.
 | Capteurs | Sur le robot | Dans la main, ou devant un obstacle |
 | Ce que vous vérifiez | Le robot se déplace | Les moteurs tournent dans le bon sens et à la bonne vitesse |
 
-⚠️ Sur le banc, l'odométrie évolue alors que rien ne se déplace : c'est normal, elle ne fait que
-compter les tours de roue.
+Sur le banc, l'odométrie avance alors que rien ne se déplace : c'est normal, elle compte les tours
+de roue.
 
 ---
 
@@ -85,23 +85,11 @@ Créer `urdf/ros2_control_hardware.urdf.xacro`.
 </ros2_control>
 ```
 
-💡 **Paramètre `invert`** — Le moteur droit est monté en miroir du gauche : son sens positif
-physique ferait reculer la roue. `invert: true` applique une inversion symétrique :
-la commande envoyée au moteur est multipliée par -1, et la vitesse/position lues le sont
-aussi en retour. Le `diff_drive_controller` ne voit rien de tout ça — il reçoit et envoie
-des valeurs cohérentes dans les deux sens.
+Le moteur droit est monté à l'envers du gauche : sans `invert`, sa roue tournerait en arrière.
+`invert` inverse ce moteur dans le plugin, et le contrôleur n'a pas à s'en occuper.
 
-
-💡 **Deux command interfaces déclarées** — `velocity` et `position` sont toutes deux exposées,
-mais une seule peut être active à la fois. Le plugin bascule le mode hardware en fonction
-du contrôleur actif. Sur robot réel, seul `diff_drive_controller` tourne (velocity) ;
-la `position` reste disponible si on souhaite passer à un autre contrôleur sans modifier le URDF.
-
-
-
-
-**3 capteurs Sharp sur un seul port série** (`SharpMultiHardwareInterface`), à la suite dans le
-même fichier, avant `</robot>` :
+**Les trois capteurs**, qui arrivent par un seul port série, à ajouter à la suite dans le même
+fichier :
 
 ```xml
 <ros2_control name="SharpSensors" type="sensor">
@@ -124,15 +112,9 @@ même fichier, avant `</robot>` :
 </robot>
 ```
 
-💡 L'ordre des `<sensor>` doit correspondre à l'ordre des valeurs dans la trame CSV
-envoyée par l'ESP32 (`gauche,droit,centre`).
+L'ESP32 envoie une ligne `gauche,droit,centre` : les `<sensor>` doivent être dans le même ordre.
 
-💡 Si aucune trame valide n'arrive pendant `timeout_ms`, le plugin renvoie une erreur et
-ros2_control désactive les broadcasters. C'est préférable à une valeur figée que le reste du
-système croirait valide.
-
-📝 Quel est le type de base de `SharpMultiHardwareInterface` ?
-Pourquoi utilise-t-on `type="sensor"` ici alors qu'on utilisait `type="system"` pour le mockup ?
+📝 Pourquoi `type="sensor"` ici, alors que le mockup était un `system` ?
 
 ### 2. Dépendances et build
 
@@ -158,8 +140,8 @@ ls /dev/ttyUSB* /dev/ttyACM*
 ls -l /dev/serial/by-id/
 ```
 
-💡 Le numéro de `ttyUSB` peut changer selon l'ordre de branchement. Les chemins de
-`/dev/serial/by-id/` restent stables : les utiliser dans les arguments de lancement.
+Le numéro des `ttyUSB` dépend de l'ordre de branchement. Les chemins de `/dev/serial/by-id/` ne
+changent pas : les préférer au lancement.
 
 ### 4. Launch file hardware
 
@@ -271,9 +253,9 @@ ros2 topic echo /range_sensor_broadcaster_center/range
 
 **Calibrer les capteurs** :
 
-Les constantes `CAL_K` et `CAL_P` de `sharp_multi_sensor.ino` sont des valeurs de départ. Pour
-chaque capteur, relever la tension de sortie à 3, 5, 8, 10, 12 et 15 cm d'un obstacle plat, puis
-ajuster le modèle `d = CAL_K / V^CAL_P` (régression linéaire sur les logarithmes).
+Le firmware convertit la tension du capteur en distance avec `d = CAL_K / V^CAL_P`. Les valeurs de
+`CAL_K` et `CAL_P` dans `sharp_multi_sensor.ino` sont approximatives. Pour chaque capteur, relever la
+tension à 3, 5, 8, 10, 12 et 15 cm d'un obstacle plat, puis recalculer les deux constantes.
 
 📝 Tracer la mesure et le modèle. Quelle est l'erreur à 5 cm et à 15 cm ? Que lit le capteur à
 moins de 2 cm, et pourquoi cette plage est-elle dangereuse ?
@@ -297,7 +279,6 @@ compenser le montage en miroir du moteur droit, même posé sur la table.
 📝 Comment vérifier la vitesse réelle d'un moteur, avec le robot ou sur le banc ? Comparer à la
 vitesse demandée.
 
-📝 Comparer `ros2 control list_hardware_interfaces` entre les trois modes (mockup, Gazebo,
-hardware). Quelles lignes changent ? Lesquelles restent identiques ?
-Conclure sur l'intérêt de l'abstraction `ros2_control`.
+📝 Comparer `ros2 control list_hardware_interfaces` entre le mockup, Gazebo et le matériel. Qu'est-ce
+qui reste identique ? Qu'apporte `ros2_control` ?
 

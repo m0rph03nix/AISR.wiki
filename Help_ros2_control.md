@@ -41,7 +41,7 @@ Lit les state interfaces de tous les joints et les publie sur `/joint_states`
 
 ### DiffDriveController
 
-- Souscrit à `~/cmd_vel` (`geometry_msgs/TwistStamped` en Jazzy)
+- Souscrit à `~/cmd_vel` (`geometry_msgs/TwistStamped`)
 - Écrit dans les command interfaces `velocity` des roues gauche et droite
 - Publie l'odométrie sur `~/odom` et la TF `odom -> base_footprint`
 
@@ -73,60 +73,25 @@ pour chaque capteur, que `ForwardCommandController` peut écrire.
 
 ---
 
-## Format controllers.yaml en Jazzy
+## Format de controllers.yaml
 
-En Jazzy, le `type` doit être imbriqué sous `controller_manager.ros__parameters.<nom>.type` :
+Chaque contrôleur est déclaré avec son type dans la section `controller_manager` :
 
 ```yaml
 controller_manager:
   ros__parameters:
     update_rate: 50
     mon_controller:
-      type: mon_paquet/MonController   # correct en Jazzy
+      type: mon_paquet/MonController
 ```
-
-L'ancien format (`mon_controller: { ros__parameters: { type: ... } }`) n'est plus accepté.
 
 ---
 
-## ParameterValue en Jazzy
+## Dans Gazebo
 
-Quand on passe le contenu xacro à `robot_state_publisher`, il faut le wrapper :
-
-```python
-from launch_ros.parameter_descriptions import ParameterValue
-
-robot_description = {
-    "robot_description": ParameterValue(robot_description_content, value_type=str)
-}
-```
-
-Sans ce wrapper, le parseur YAML de ROS2 interprète le XML du robot comme du YAML
-et affiche l'erreur `Unable to parse the value of parameter robot_description as yaml`.
-
-Le `controller_manager` n'a pas besoin de ce paramètre : il lit l'URDF sur le topic
-`/robot_description`, publié par `robot_state_publisher`.
-
----
-
-## gz_ros2_control : Controller Manager embarqué dans Gazebo
-
-En mode Gazebo, `gz_ros2_control` embarque le Controller Manager directement dans le
-processus Gazebo. Il n'y a **pas** de nœud `ros2_control_node` séparé.
-
-| | CM externe (`ros2_control_node`) | CM embarqué (`gz_ros2_control`) |
-|---|---|---|
-| Utilisé dans | mockup, hardware | Gazebo Harmonic |
-| Démarrage controllers | Un `spawner`, qui attend le `controller_manager` | Un `spawner` lancé quand le robot est créé (`OnProcessExit`) |
-| Plugin hardware requis | `SensorInterface` ou `SystemInterface` | `GazeboSimSystemInterface` uniquement |
-| cmd_vel, odom, joint_states | Via bridge ou topics directs | Publiés directement par ros2_control (pas de bridge) |
-
-Le plugin `gz_ros2_control-system` doit être déclaré dans l'URDF, sinon aucun Controller Manager
-n'est créé.
-
-⚠️ `gz_ros2_control` exige que **tous** les plugins hardware implémentent
-`gz_ros2_control::GazeboSimSystemInterface`. Les plugins `SensorInterface` classiques
-(comme `GazeboSharpHardwareInterface`) sont incompatibles et causent une erreur au chargement.
+Avec Gazebo, le `controller_manager` tourne à l'intérieur du simulateur, grâce au plugin
+`gz_ros2_control` déclaré dans l'URDF. Il n'y a donc pas de nœud `ros2_control_node`, et les
+contrôleurs suivent le temps de la simulation.
 
 ---
 
