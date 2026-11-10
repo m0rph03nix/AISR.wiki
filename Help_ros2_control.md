@@ -24,8 +24,11 @@ Le même controller fonctionne identiquement en mockup, en simulation et sur le 
 | Type | Classe de base | Interfaces | Exemple |
 |---|---|---|---|
 | `sensor` | `SensorInterface` | State seulement | `SharpHardwareInterface` |
-| `system` | `SystemInterface` | Command + State | `DynamixelHardware`, `GenericSystem` |
-| `actuator` | `ActuatorInterface` | Command + State (1 joint) | (rare) |
+| `system` | `SystemInterface` | Command + State, plusieurs joints | `DynamixelHardware`, `GenericSystem` |
+| `actuator` | `ActuatorInterface` | Command + State (state facultatif), un seul joint | Un moteur avec son propre driver |
+
+`actuator` ou `system` : la différence est le nombre de joints. Plusieurs moteurs sur le même bus,
+comme nos deux Dynamixel, passent par un seul `system`.
 
 📝 `mock_components/GenericSystem` est un `SystemInterface`, pas un `SensorInterface`.
 C'est pourquoi on écrit `type="system"` dans l'URDF même pour simuler des capteurs.
