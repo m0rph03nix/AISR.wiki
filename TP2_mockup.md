@@ -1,9 +1,8 @@
 # TP2 - Mockup ros2_control (~2h)
 
-Le matériel est rare : ce TP vous permet d'avancer sans robot.
+Ce TP vous permet d'avancer sans robot, selon cette hypothèse que le matériel n'est pas disponible tout de suite (pas reçu ou ressource partagée) comme c'est le cas dans la plupart de vos PFE.
 
-L'objectif est de faire tourner les contrôleurs du robot sans matériel ni simulateur. Le mockup
-est un faux matériel : vu des contrôleurs, il se comporte comme le vrai.
+L'objectif est de faire tourner les contrôleurs du robot sans matériel ni simulateur. Le mockup est un faux matériel : vu des contrôleurs, il se comporte comme le vrai.
 
 Avant de commencer : lire [Comprendre ros2_control](Help_ros2_control).
 
@@ -11,8 +10,7 @@ Avant de commencer : lire [Comprendre ros2_control](Help_ros2_control).
 
 ## Le principe du mockup
 
-Le mockup s'appelle `mock_components/GenericSystem`. Il renvoie chaque commande telle quelle comme
-mesure : une consigne de vitesse de roue devient une vitesse mesurée. Pour les capteurs, il n'y a
+Le mockup s'appelle `mock_components/GenericSystem`. Il renvoie chaque commande telle quelle comme mesure : une consigne de vitesse de roue devient une vitesse mesurée. Pour les capteurs, il n'y a
 rien à mesurer : l'option `mock_sensor_commands` permet d'écrire leurs valeurs à la main.
 
 ```mermaid

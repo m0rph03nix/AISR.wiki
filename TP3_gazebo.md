@@ -1,10 +1,8 @@
 # TP3 - Simulation Gazebo Harmonic (~4h)
 
-Une erreur sur le vrai robot coûte cher : on valide d'abord le comportement en simulation.
+Une erreur sur le vrai robot peut coûter très cher : on valide d'abord le comportement en simulation.
 
-L'objectif est de faire rouler le robot dans le simulateur Gazebo. Les contrôleurs sont les mêmes
-qu'au TP2 : seul le bloc `ros2_control` de l'URDF change, car les roues et les capteurs sont
-maintenant simulés par Gazebo.
+L'objectif est de faire rouler le robot dans le simulateur Gazebo. Les contrôleurs sont les mêmes qu'au TP2 : seul le bloc `ros2_control` de l'URDF change, car les roues et les capteurs sont maintenant simulés par Gazebo.
 
 ---
 
@@ -35,8 +33,7 @@ flowchart LR
     LIDAR --> BRIDGE --> GSHS --> RSB --> RANGE["/range_sensor_broadcaster_*/range"]
 ```
 
-Différence avec le TP2 : le `controller_manager` tourne à l'intérieur de Gazebo. Il n'y a plus de
-nœud `ros2_control_node`.
+Différence avec le TP2 : le `controller_manager` tourne à l'intérieur de Gazebo. Il n'y a plus de nœud `ros2_control_node`.
 
 ---
 
@@ -119,8 +116,7 @@ Créer `urdf/ros2_control_gazebo.urdf.xacro` :
 </robot>
 ```
 
-Chaque Sharp est simulé par un lidar à un seul rayon, de 2 à 15 cm, avec un peu de bruit. Les
-roues adhèrent au sol, la roulette glisse.
+Chaque Sharp est simulé par un lidar à un seul rayon, de 2 à 15 cm, avec un peu de bruit. Les roues adhèrent au sol, la roulette glisse.
 
 ### 2. Déclarer les nouvelles dépendances
 
@@ -143,8 +139,7 @@ install(DIRECTORY config launch rviz worlds
 
 ### 3. Monde Gazebo (simplebot_world.sdf)
 
-Créer `worlds/simplebot_world.sdf`, avec au moins ces plugins. Sans le premier, les capteurs ne
-mesurent rien :
+Créer `worlds/simplebot_world.sdf`, avec au moins ces plugins. Sans le premier, les capteurs ne mesurent rien :
 
 ```xml
 <!-- Plugin requis pour gpu_lidar -->
@@ -284,9 +279,7 @@ def generate_launch_description():
     ])
 ```
 
-Ce launch démarre Gazebo, publie le modèle, crée le robot dans la simulation, puis active les
-contrôleurs. Le pont `ros_gz_bridge` transmet à ROS l'horloge de Gazebo et les mesures des
-capteurs. Tous les nœuds suivent l'horloge de Gazebo : c'est le rôle de `use_sim_time`.
+Ce launch démarre Gazebo, publie le modèle, crée le robot dans la simulation, puis active les contrôleurs. Le pont `ros_gz_bridge` transmet à ROS l'horloge de Gazebo et les mesures des capteurs. Tous les nœuds suivent l'horloge de Gazebo : c'est le rôle de `use_sim_time`.
 
 ### 5. Compiler et tester
 
@@ -329,16 +322,12 @@ ros2 topic echo /range_sensor_broadcaster_left/range
 gz topic --echo --topic /sharp_left_gz   # depuis Gazebo directement
 ```
 
-📝 Déplacer le robot dans Gazebo pour faire varier la distance aux obstacles.
-Quand le robot s'éloigne, que se passe-t-il sur la valeur affichée ? Pourquoi ?
+📝 Déplacer le robot dans Gazebo pour faire varier la distance aux obstacles. Quand le robot s'éloigne, que finit-il par se passeer sur la valeur affichée ? Pourquoi ?
 
-📝 Pousser le robot contre un obstacle. Que mesure le capteur central ? Que devient l'odométrie,
-alors que le robot ne bouge plus ?
+📝 Pousser le robot contre un obstacle. Que mesure le capteur central ? Que devient l'odométrie, alors que le robot ne bouge plus ?
 
-📝 Faire faire un tour complet au robot et comparer l'angle de l'odométrie à celui de Gazebo.
-Remplacer la collision sphérique des roues par un cylindre et recommencer : que constatez-vous ?
+📝 Faire faire un tour complet au robot et comparer l'angle de l'odométrie à celui de Gazebo. Remplacer la collision sphérique des roues par un cylindre et recommencer : que constatez-vous ?
 
-📝 Comparer `ros2 control list_hardware_interfaces` avec celle du TP2. Qu'est-ce qui change ?
+📝 Comparer `ros2 control list_hardware_interfaces` avec celle du TP2 Qu'est-ce qui change ?
 
-📝 Mettre la simulation en pause dans Gazebo. Que deviennent les contrôleurs et l'odométrie ?
-Pourquoi ?
+📝 Mettre la simulation en pause dans Gazebo. Que deviennent les contrôleurs et l'odométrie ? Pourquoi ?
