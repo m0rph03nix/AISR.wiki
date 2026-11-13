@@ -345,15 +345,13 @@ ros2 launch simplebot_description display.launch.py
 ```
 
 Dans RViz, choisir `base_footprint` comme Fixed Frame, puis ajouter les affichages `RobotModel`
-(topic `/robot_description`) et `TF`.
+(topic `/robot_description` et Alpha à `0.8`) et `TF` (ajuster "Marker Scale" à `0.2`).
 
-📝 Faire une capture d'écran de votre robot dans RViz avec les axes TF visibles, et la comparer à
-celle de la section 5.
+📝 Faire une capture d'écran de votre robot dans RViz avec les axes TF visibles, et la comparer à celle de la section 5.
 
 ### 8. Ajouter la roulette
 
-À vous d'écrire, dans `mobile_base.xacro`, le link `caster_link` et le joint `caster_joint`, en
-vous inspirant de `base_link` et des roues :
+À vous d'écrire, dans `mobile_base.xacro`, le link `caster_link` et le joint `caster_joint`, en vous inspirant de `base_link` et des roues :
 - une sphère de rayon `caster_radius`, en visuel et en collision, de masse 0,02 kg
 - à l'arrière du châssis, en `xyz="-0.08 0 -0.02"` par rapport à `base_link`
 - elle n'est pas motorisée : quel type de joint choisir ?
@@ -367,7 +365,6 @@ xacro $(ros2 pkg prefix simplebot_description)/share/simplebot_description/urdf/
   hardware_type:=mockup | check_urdf /dev/stdin
 ```
 
-Pour aller plus loin, `ros2 run tf2_tools view_frames` dessine l'arbre des repères dans un PDF,
-pendant que `display.launch.py` tourne.
+Pour aller plus loin, `ros2 run tf2_tools view_frames` dessine l'arbre des repères dans un PDF, pendant que `display.launch.py` tourne.
 
 📝 Combien y a-t-il de liens dans votre modèle ? Listez-les et expliquez le rôle de chacun.
