@@ -124,7 +124,7 @@ git subtree add --prefix=dynamixel-workbench https://github.com/ROBOTIS-GIT/dyna
 git subtree add --prefix=scara_cpe_4students https://github.com/m0rph03nix/scara_cpe_4students.git ros2-jazzy-harmonic --squash
 ```
 
-Puis pousser le contenu de rendu :
+Puis pousser le contenu sur le repo de rendu :
 ```bash
 git push
 ```
