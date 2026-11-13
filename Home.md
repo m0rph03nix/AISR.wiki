@@ -92,8 +92,10 @@ git se fait sur la machine hôte. Votre workspace est sur l'hôte, et il est mon
 
 **1. Récupérer l'image et le script de lancement**
 
+Ajouter `sudo` à la commande `docker` si besoin (si session PC CPE ou sur certaines installations) :
+
 ```bash
-docker pull registry.gitlab.com/cpelyon/rob_ressources/cpe_tps_robotique.docker
+docker pull registry.gitlab.com/cpelyon/rob_ressources/cpe_tps_robotique.docker 
 mkdir -p ~/student_ws && cd ~/student_ws
 wget https://gitlab.com/cpelyon/rob_ressources/cpe_tps_robotique.docker/-/raw/main/run_tp.sh
 chmod +x run_tp.sh
@@ -101,17 +103,32 @@ chmod +x run_tp.sh
 
 **2. Créer le workspace à partir de votre dépôt de rendu**
 
-Votre dépôt de rendu est le dossier `src/`. Sur l'hôte, ajouter les paquets du TP :
+Votre dépôt de rendu est le dossier `src/`. 
 
 ```bash
 git clone <lien de votre dépôt de rendu> src
 cd src
+```
+
+Si le dépot a pour l'instant 0 commit :
+```bash
+git add .
+git commit --allow-empty -m "Initial commit"
+```
+
+Sur l'hôte, ajouter les paquets du TP :
+```bash
 git subtree add --prefix=AISR https://github.com/m0rph03nix/AISR.git master --squash
 git subtree add --prefix=dynamixel_hardware https://github.com/m0rph03nix/dynamixel_hardware.git jazzy --squash
 git subtree add --prefix=dynamixel-workbench https://github.com/ROBOTIS-GIT/dynamixel-workbench.git jazzy --squash
 git subtree add --prefix=scara_cpe_4students https://github.com/m0rph03nix/scara_cpe_4students.git ros2-jazzy-harmonic --squash
+```
+
+Puis pousser le contenu de rendu :
+```bash
 git push
 ```
+
 
 **3. Lancer le conteneur et compiler**
 
