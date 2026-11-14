@@ -41,7 +41,7 @@ Différence avec le TP2 : le `controller_manager` tourne à l'intérieur de Gaze
 
 ### 1. Bloc ros2_control_gazebo.urdf.xacro
 
-Créer `urdf/ros2_control_gazebo.urdf.xacro` :
+Dans le paquet `simplebot_description`, créer `urdf/ros2_control_gazebo.urdf.xacro`, à côté du fichier mockup :
 
 ```xml
 <?xml version="1.0"?>
@@ -139,25 +139,105 @@ install(DIRECTORY config launch rviz worlds
 
 ### 3. Monde Gazebo (simplebot_world.sdf)
 
-Créer `worlds/simplebot_world.sdf`, avec au moins ces plugins. Sans le premier, les capteurs ne mesurent rien :
+Dans `simplebot_bringup`, créer le dossier `worlds/` et le fichier `worlds/simplebot_world.sdf`.
+
+**a) Le monde de base.** Il contient la physique, les plugins, une lumière et un sol :
 
 ```xml
-<!-- Plugin requis pour gpu_lidar -->
-<plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
-  <render_engine>ogre2</render_engine>
-</plugin>
-<plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
-<plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
-<plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="simplebot_world">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <!-- Plugin requis pour gpu_lidar : sans lui, les capteurs ne mesurent rien -->
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+
+    <light type="directional" name="sun">
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>10 10</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>10 10</size></plane></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Obstacles : à ajouter ici -->
+
+  </world>
+</sdf>
 ```
 
-Placer un obstacle coloré à moins de 15 cm devant chaque capteur, dans son axe :
+**b) Des obstacles devant les capteurs.** On place un cube de 5 cm devant chaque capteur, dans son
+axe, pour vérifier les mesures. Pour calculer leur position :
+- le robot apparaît à l'origine du monde, tourné vers +x ;
+- les capteurs sont à 6,5 cm du sol (3,5 cm pour `base_link`, plus 3 cm), et leur position dans
+  `base_link` est dans le [tableau du TP1](TP1_description) (section 5) ;
+- le rayon touche la **face** du cube. Le centre du cube, que donne `<pose>`, est donc 2,5 cm plus
+  loin sur l'axe du capteur ;
+- chaque cube est tourné du même angle que son capteur : sa face est perpendiculaire au rayon.
+
+Les deux premiers obstacles sont fournis, à ajouter dans le monde :
+
+```xml
+<!-- 10 cm devant sharp_center : face en x = 0.10 + 0.10 = 0.20, centre en x = 0.225 -->
+<model name="obstacle_center">
+  <static>true</static>
+  <pose>0.225 0 0.05 0 0 0</pose>
+  <link name="link">
+    <collision name="collision">
+      <geometry><box><size>0.05 0.05 0.10</size></box></geometry>
+    </collision>
+    <visual name="visual">
+      <geometry><box><size>0.05 0.05 0.10</size></box></geometry>
+      <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+    </visual>
+  </link>
+</model>
+
+<!-- 8 cm devant sharp_left, à 60° : centre à 0.08 + 0.025 = 0.105 m du capteur
+     x = 0.10 + 0.105 cos(60°) = 0.1525   y = 0.07 + 0.105 sin(60°) = 0.1609 -->
+<model name="obstacle_left">
+  <static>true</static>
+  <pose>0.1525 0.1609 0.05 0 0 1.0472</pose>
+  <link name="link">
+    <collision name="collision">
+      <geometry><box><size>0.05 0.05 0.10</size></box></geometry>
+    </collision>
+    <visual name="visual">
+      <geometry><box><size>0.05 0.05 0.10</size></box></geometry>
+      <material><ambient>0 0.6 0 1</ambient><diffuse>0 0.6 0 1</diffuse></material>
+    </visual>
+  </link>
+</model>
+```
+
+Ajouter vous-même `obstacle_right`, en bleu, à 8 cm devant `sharp_right`.
 
 ![Trois obstacles devant les capteurs, dans Gazebo](img/tp3_gazebo.png)
 
+📝 Une fois la simulation lancée (section 5), vérifier que chaque capteur mesure la distance prévue.
+
 ### 4. Launch file Gazebo
 
-Créer `launch/gazebo.launch.py` :
+Dans `simplebot_bringup`, créer `launch/gazebo.launch.py` :
 
 ```python
 import os
@@ -322,9 +402,9 @@ ros2 topic echo /range_sensor_broadcaster_left/range
 gz topic --echo --topic /sharp_left_gz   # depuis Gazebo directement
 ```
 
-📝 Déplacer le robot dans Gazebo pour faire varier la distance aux obstacles. Quand le robot s'éloigne, que finit-il par se passeer sur la valeur affichée ? Pourquoi ?
+📝 Faire reculer le robot pour l'éloigner du cube rouge : reprendre la commande « Avancer tout droit » avec `x: -0.1`. Observer `/range_sensor_broadcaster_center/range` pendant qu'il recule. Que finit-il par se passer sur la valeur affichée ? Pourquoi ?
 
-📝 Pousser le robot contre un obstacle. Que mesure le capteur central ? Que devient l'odométrie, alors que le robot ne bouge plus ?
+📝 Faire avancer le robot tout droit jusqu'à ce qu'il touche le cube rouge, et laisser la commande tourner : les roues continuent de pousser contre l'obstacle. Que mesure le capteur central ? Que devient l'odométrie, alors que le robot ne bouge plus ?
 
 📝 Faire faire un tour complet au robot et comparer l'angle de l'odométrie à celui de Gazebo. Remplacer la collision sphérique des roues par un cylindre et recommencer : que constatez-vous ?
 
