@@ -41,7 +41,7 @@ Différence avec le TP2 : le `controller_manager` tourne à l'intérieur de Gaze
 
 ### 1. Bloc ros2_control_gazebo.urdf.xacro
 
-Dans le paquet `simplebot_description`, créer `urdf/ros2_control_gazebo.urdf.xacro`, à côté du fichier mockup :
+💻 Dans le paquet `simplebot_description`, créer `urdf/ros2_control_gazebo.urdf.xacro`, à côté du fichier mockup :
 
 ```xml
 <?xml version="1.0"?>
@@ -120,7 +120,7 @@ Chaque Sharp est simulé par un lidar à un seul rayon, de 2 à 15 cm, avec un p
 
 ### 2. Déclarer les nouvelles dépendances
 
-Dans `simplebot_bringup` :
+💻 Dans `simplebot_bringup` :
 
 ```xml
 <exec_depend>rangingrob_hardware</exec_depend>
@@ -129,7 +129,7 @@ Dans `simplebot_bringup` :
 <exec_depend>ros_gz_bridge</exec_depend>
 ```
 
-Ajouter `worlds` à l'installation :
+💻 Ajouter `worlds` à l'installation :
 
 ```cmake
 install(DIRECTORY config launch rviz worlds
@@ -139,7 +139,7 @@ install(DIRECTORY config launch rviz worlds
 
 ### 3. Monde Gazebo (simplebot_world.sdf)
 
-Dans `simplebot_bringup`, créer le dossier `worlds/` et le fichier `worlds/simplebot_world.sdf`.
+💻 Dans `simplebot_bringup`, créer le dossier `worlds/` et le fichier `worlds/simplebot_world.sdf`.
 
 **a) Le monde de base.** Il contient la physique, les plugins, une lumière et un sol :
 
@@ -194,7 +194,7 @@ axe, pour vérifier les mesures. Pour calculer leur position :
   loin sur l'axe du capteur ;
 - chaque cube est tourné du même angle que son capteur : sa face est perpendiculaire au rayon.
 
-Les deux premiers obstacles sont fournis, à ajouter dans le monde :
+💻 Les deux premiers obstacles sont fournis, à ajouter dans le monde :
 
 ```xml
 <!-- 10 cm devant sharp_center : face en x = 0.10 + 0.10 = 0.20, centre en x = 0.225 -->
@@ -229,7 +229,7 @@ Les deux premiers obstacles sont fournis, à ajouter dans le monde :
 </model>
 ```
 
-Ajouter vous-même `obstacle_right`, en bleu, à 8 cm devant `sharp_right`.
+💻 Ajouter vous-même `obstacle_right`, en bleu, à 8 cm devant `sharp_right`.
 
 ![Trois obstacles devant les capteurs, dans Gazebo](img/tp3_gazebo.png)
 
@@ -237,7 +237,7 @@ Ajouter vous-même `obstacle_right`, en bleu, à 8 cm devant `sharp_right`.
 
 ### 4. Launch file Gazebo
 
-Dans `simplebot_bringup`, créer `launch/gazebo.launch.py` :
+💻 Dans `simplebot_bringup`, créer `launch/gazebo.launch.py` :
 
 ```python
 import os
@@ -363,6 +363,8 @@ Ce launch démarre Gazebo, publie le modèle, crée le robot dans la simulation,
 
 ### 5. Compiler et tester
 
+💻 Compiler et lancer :
+
 ```bash
 cd ~/student_ws
 colcon build --packages-select simplebot_description simplebot_bringup rangingrob_hardware
@@ -372,7 +374,7 @@ ros2 launch simplebot_bringup gazebo.launch.py
 
 Si Gazebo ne démarre pas sur un portable à deux cartes graphiques (NVIDIA et Intel), ajouter `force_mesa_egl:=true`.
 
-Vérifier que les contrôleurs sont actifs :
+💻 Vérifier que les contrôleurs sont actifs :
 
 ```bash
 ros2 control list_controllers
@@ -381,7 +383,7 @@ ros2 control list_controllers
 #           range_sensor_broadcaster_left/right/center [active]
 ```
 
-Tester la locomotion :
+💻 Tester la locomotion :
 
 ```bash
 # Avancer tout droit
@@ -395,7 +397,7 @@ ros2 topic pub -r 10 /diff_drive_controller/cmd_vel \
   "{header: {frame_id: 'base_link'}, twist: {angular: {z: 0.5}}}"
 ```
 
-Vérifier les capteurs :
+💻 Vérifier les capteurs :
 
 ```bash
 ros2 topic echo /range_sensor_broadcaster_left/range

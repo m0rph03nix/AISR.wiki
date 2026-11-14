@@ -34,6 +34,8 @@ de roue.
 | Sharp GP2Y0A51SK0F | 3 | Alimenté en 5 V, condensateur d'au moins 10 µF près de chaque capteur |
 | Alimentation 12V | 1 | Pour les Dynamixel |
 
+🔧 Câbler les moteurs et les capteurs selon ce schéma :
+
 ![Câblage : deux ports série, un pour les moteurs, un pour les capteurs](img/tp4_cablage.svg)
 
 ⚠️ Avant de relier une sortie Sharp à l'ESP32, vérifier au multimètre qu'elle reste sous 3,3 V,
@@ -49,7 +51,7 @@ Sur le robot complet, les pièces imprimées tiennent les moteurs et les capteur
 
 ### 1. Bloc ros2_control_hardware.urdf.xacro
 
-Créer `urdf/ros2_control_hardware.urdf.xacro`.
+💻 Créer `urdf/ros2_control_hardware.urdf.xacro`.
 
 **Dynamixel AX-12A** :
 
@@ -88,7 +90,7 @@ Créer `urdf/ros2_control_hardware.urdf.xacro`.
 Le moteur droit est monté à l'envers du gauche : sans `invert`, sa roue tournerait en arrière.
 `invert` inverse ce moteur dans le plugin, et le contrôleur n'a pas à s'en occuper.
 
-**Les trois capteurs**, qui arrivent par un seul port série, à ajouter à la suite dans le même
+💻 **Les trois capteurs**, qui arrivent par un seul port série, à ajouter à la suite dans le même
 fichier :
 
 ```xml
@@ -118,7 +120,7 @@ L'ESP32 envoie une ligne `gauche,droit,centre` : les `<sensor>` doivent être da
 
 ### 2. Dépendances et build
 
-Les paquets `dynamixel_hardware` et `dynamixel-workbench` sont déjà dans votre workspace :
+💻 Compiler. Les paquets `dynamixel_hardware` et `dynamixel-workbench` sont déjà dans votre workspace :
 
 ```bash
 cd ~/student_ws
@@ -128,12 +130,16 @@ source install/setup.bash
 
 ### 3. Permissions port série
 
+💻 Donner à votre utilisateur l'accès aux ports série :
+
 ```bash
 sudo usermod -aG dialout $USER
 # Se déconnecter et reconnecter
 ```
 
-Vérifier les ports disponibles après branchement :
+🔧 Brancher l'U2D2 et l'ESP32 en USB.
+
+💻 Vérifier les ports disponibles :
 
 ```bash
 ls /dev/ttyUSB* /dev/ttyACM*
@@ -145,7 +151,7 @@ changent pas : les préférer au lancement.
 
 ### 4. Launch file hardware
 
-Créer `launch/hardware.launch.py` :
+💻 Créer `launch/hardware.launch.py` :
 
 ```python
 import os
@@ -226,13 +232,15 @@ def generate_launch_description():
 
 ### 5. Lancement
 
+💻 Lancer le robot, avec vos ports :
+
 ```bash
 ros2 launch simplebot_bringup hardware.launch.py \
   dynamixel_port:=/dev/ttyACM0 \
   serial_port_sensors:=/dev/ttyUSB0
 ```
 
-Vérifier l'activation des hardware interfaces :
+💻 Vérifier l'activation des hardware interfaces :
 
 ```bash
 ros2 control list_hardware_interfaces
@@ -242,6 +250,8 @@ ros2 control list_controllers
 ### 6. Tests
 
 **Tester les capteurs** :
+
+💻 Afficher les mesures :
 
 ```bash
 ros2 topic echo /range_sensor_broadcaster_left/range
@@ -253,7 +263,7 @@ ros2 topic echo /range_sensor_broadcaster_center/range
 
 **Calibrer les capteurs** :
 
-Le firmware convertit la tension du capteur en distance avec `d = CAL_K / V^CAL_P`. Les valeurs de
+🔧 Le firmware convertit la tension du capteur en distance avec `d = CAL_K / V^CAL_P`. Les valeurs de
 `CAL_K` et `CAL_P` dans `sharp_multi_sensor.ino` sont approximatives. Pour chaque capteur, relever la
 tension à 3, 5, 8, 10, 12 et 15 cm d'un obstacle plat, puis recalculer les deux constantes.
 
@@ -267,13 +277,15 @@ list_hardware_components` et `ros2 control list_controllers` ?
 
 **Tester les roues** :
 
+💻 Faire avancer le robot en tournant :
+
 ```bash
 # Avancer à 0.05 m/s tout en tournant de 0.2 rad/s
 ros2 topic pub -r 10 /diff_drive_controller/cmd_vel geometry_msgs/msg/TwistStamped \
   '{header: {frame_id: base_link}, twist: {linear: {x: 0.05}, angular: {z: 0.2}}}'
 ```
 
-Sur le banc, vérifier que les deux moteurs tournent dans le même sens de marche : `invert` doit
+🔧 Sur le banc, vérifier que les deux moteurs tournent dans le même sens de marche : `invert` doit
 compenser le montage en miroir du moteur droit, même posé sur la table.
 
 📝 Comment vérifier la vitesse réelle d'un moteur, avec le robot ou sur le banc ? Comparer à la

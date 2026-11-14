@@ -40,7 +40,7 @@ Nav2 attend un `LaserScan`, alors que nos capteurs publient des `Range` : le nœ
 
 ### 1. Préparer simplebot_bringup
 
-Ajouter à `package.xml` :
+💻 Ajouter à `package.xml` :
 
 ```xml
 <exec_depend>simplebot_warehouse</exec_depend>
@@ -49,7 +49,7 @@ Ajouter à `package.xml` :
 
 ### 2. Lancer Nav2
 
-Créer `launch/nav2.launch.py`. Il réutilise les launch files des TP3 et TP4.
+💻 Créer `launch/nav2.launch.py`. Il réutilise les launch files des TP3 et TP4.
 
 ```python
 import os
@@ -116,7 +116,7 @@ def generate_launch_description():
     ])
 ```
 
-Compiler et lancer :
+💻 Compiler et lancer :
 
 ```bash
 cd ~/student_ws
@@ -127,7 +127,7 @@ ros2 launch simplebot_bringup nav2.launch.py
 
 ### 3. Vérifier la chaîne
 
-Attendre que le terminal affiche `Managed nodes are active` : Nav2 est prêt. Vérifier ensuite :
+💻 Attendre que le terminal affiche `Managed nodes are active` : Nav2 est prêt. Vérifier ensuite :
 
 ```bash
 ros2 control list_controllers
@@ -135,18 +135,18 @@ ros2 topic echo /scan --once
 ros2 lifecycle get /amcl
 ```
 
-Dans RViz, le robot doit apparaître sur la base, dans la carte. Sinon, utiliser **2D Pose Estimate**.
+💻 Dans RViz, le robot doit apparaître sur la base, dans la carte. Sinon, utiliser **2D Pose Estimate**.
 
 ### 4. Envoyer des objectifs
 
-Dans RViz, utiliser **Nav2 Goal**, ou en ligne de commande :
+💻 Dans RViz, utiliser **Nav2 Goal**, ou en ligne de commande :
 
 ```bash
 ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose \
   "{pose: {header: {frame_id: map}, pose: {position: {x: 0.76, y: 0.38}, orientation: {w: 1.0}}}}"
 ```
 
-Essayer plusieurs stations. Vers la zone 1, on doit obtenir ceci : le chemin en vert, et en rose l'inflation
+💻 Essayer plusieurs stations. Vers la zone 1, on doit obtenir ceci : le chemin en vert, et en rose l'inflation
 de la costmap autour des murs, que le planificateur évite.
 
 ![Nav2 en route vers la zone 1](img/tp5_nav2.png)
@@ -167,6 +167,10 @@ de la costmap autour des murs, que le planificateur évite.
 ## Bonus : sur le robot réel
 
 Si le robot et le plateau sont disponibles :
+
+🔧 Poser le robot sur la base du plateau, tourné comme dans la simulation.
+
+💻 Lancer la navigation sur le robot réel :
 
 ```bash
 ros2 launch simplebot_bringup nav2.launch.py use_sim:=false \

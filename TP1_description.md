@@ -40,18 +40,20 @@ Le fichier principal choisit lequel inclure, selon l'argument `hardware_type`.
 
 ### 1. Créer le paquet et récupérer les dépendances
 
+💻 Créer le paquet :
+
 ```bash
 cd ~/student_ws/src
 ros2 pkg create simplebot_description --build-type ament_cmake
 ```
 
-Supprimer les dossiers `src/` et `include/` (paquet de description uniquement).
+💻 Supprimer les dossiers `src/` et `include/` (paquet de description uniquement).
 Créer les dossiers `urdf/` et `launch/`.
 
 Les paquets fournis (capteurs Sharp, plateau, bras) sont déjà dans votre workspace, voir la
 [mise en place](Home#mise-en-place).
 
-Dans `package.xml`, déclarer ce dont le paquet a besoin à l'exécution :
+💻 Dans `package.xml`, déclarer ce dont le paquet a besoin à l'exécution :
 
 ```xml
 <exec_depend>rangingrob_description</exec_depend>
@@ -63,7 +65,7 @@ Dans `package.xml`, déclarer ce dont le paquet a besoin à l'exécution :
 
 ### 2. CMakeLists.txt
 
-Sans ces lignes, `colcon build` ne copie pas les fichiers `urdf` et `launch`, et ROS ne les trouve
+💻 Ajouter ces lignes à `CMakeLists.txt`. Sans elles, `colcon build` ne copie pas les fichiers `urdf` et `launch`, et ROS ne les trouve
 pas :
 
 ```cmake
@@ -74,7 +76,7 @@ install(DIRECTORY urdf launch
 
 ### 3. common.xacro - Matériaux et macros d'inertie
 
-Ce fichier est fourni. Il contient les matériaux (couleurs) et trois macros d'inertie (boîte,
+💻 Ce fichier est fourni. Il contient les matériaux (couleurs) et trois macros d'inertie (boîte,
 cylindre, sphère) utilisés par les autres fichiers. Créer `urdf/common.xacro` :
 
 ```xml
@@ -151,7 +153,7 @@ Dimensions clés, reprises en propriétés xacro dans le fichier :
 | Écartement roues (axe à axe) | 0.17 m |
 | Rayon roulette | 0.015 m |
 
-Le fichier est donné ci-dessous, à compléter aux endroits marqués `TODO`. La roulette n'y est pas
+💻 Le fichier est donné ci-dessous, à compléter aux endroits marqués `TODO`. La roulette n'y est pas
 encore : vous l'écrirez entièrement à la section 8.
 
 - `base_footprint` est au sol, sans géométrie. `base_link` est au niveau de l'axe des roues.
@@ -242,7 +244,7 @@ Trois capteurs Sharp sont reliés à `base_link` par des joints `fixed` :
 Calculer la distance mesurée par `sharp_left` quand le robot est centré, puis la comparer à la
 portée du capteur. Que se passerait-il à ±45 degrés, ou dans un couloir de 42 cm ?
 
-Créer `urdf/sensors.xacro` ci-dessous. La macro `sharp` est fournie, et le capteur central est
+💻 Créer `urdf/sensors.xacro` ci-dessous. La macro `sharp` est fournie, et le capteur central est
 déjà placé. Compléter les deux capteurs latéraux à partir du tableau.
 
 ```xml
@@ -279,6 +281,8 @@ d'où le `scale` qui corrige le facteur 1000.
 
 ### 6. simplebot.urdf.xacro - Fichier principal
 
+💻 Créer `urdf/simplebot.urdf.xacro` :
+
 ```xml
 <?xml version="1.0"?>
 <robot name="simplebot" xmlns:xacro="http://www.ros.org/wiki/xacro">
@@ -294,7 +298,7 @@ d'où le `scale` qui corrige le facteur 1000.
 </robot>
 ```
 
-Le fichier `ros2_control_mockup.urdf.xacro` ne sera écrit qu'au TP2, mais xacro refuse d'inclure un fichier absent. Créer dès maintenant une version presque vide de `urdf/ros2_control_mockup.urdf.xacro` contenant :
+💻 Le fichier `ros2_control_mockup.urdf.xacro` ne sera écrit qu'au TP2, mais xacro refuse d'inclure un fichier absent. Créer dès maintenant une version presque vide de `urdf/ros2_control_mockup.urdf.xacro` contenant :
 
 ```xml
 <?xml version="1.0"?>
@@ -308,7 +312,7 @@ Ce launch file est fourni. Il génère l'URDF avec xacro, puis lance :
 - `joint_state_publisher_gui`, pour bouger les roues avec des curseurs
 - `rviz2`
 
-Créer `launch/display.launch.py` :
+💻 Créer `launch/display.launch.py` :
 
 ```python
 import os
@@ -335,7 +339,7 @@ def generate_launch_description():
     ])
 ```
 
-Compiler et lancer :
+💻 Compiler et lancer :
 
 ```bash
 cd ~/student_ws
@@ -344,21 +348,23 @@ source install/setup.bash
 ros2 launch simplebot_description display.launch.py
 ```
 
-Dans RViz, choisir `base_footprint` comme Fixed Frame, puis ajouter les affichages `RobotModel`
+💻 Dans RViz, choisir `base_footprint` comme Fixed Frame, puis ajouter les affichages `RobotModel`
 (topic `/robot_description` et Alpha à `0.8`) et `TF` (ajuster "Marker Scale" à `0.2`).
 
 📝 Faire une capture d'écran de votre robot dans RViz avec les axes TF visibles, et la comparer à celle de la section 5.
 
 ### 8. Ajouter la roulette
 
-À vous d'écrire, dans `mobile_base.xacro`, le link `caster_link` et le joint `caster_joint`, en vous inspirant de `base_link` et des roues :
+💻 À vous d'écrire, dans `mobile_base.xacro`, le link `caster_link` et le joint `caster_joint`, en vous inspirant de `base_link` et des roues :
 - une sphère de rayon `caster_radius`, en visuel et en collision, de masse 0,02 kg
 - à l'arrière du châssis, en `xyz="-0.08 0 -0.02"` par rapport à `base_link`
 - elle n'est pas motorisée : quel type de joint choisir ?
 
-Relancer `display.launch.py` : la roulette doit toucher le sol au même niveau que les roues.
+💻 Relancer `display.launch.py` : la roulette doit toucher le sol au même niveau que les roues.
 
 ### 9. Vérifier le modèle
+
+💻 Vérifier l'URDF généré :
 
 ```bash
 xacro $(ros2 pkg prefix simplebot_description)/share/simplebot_description/urdf/simplebot.urdf.xacro \

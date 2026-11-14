@@ -52,7 +52,7 @@ flowchart LR
 
 ### 1. Créer le bloc ros2_control mockup
 
-Remplacer le contenu de `urdf/ros2_control_mockup.urdf.xacro` :
+💻 Remplacer le contenu de `urdf/ros2_control_mockup.urdf.xacro` :
 
 ```xml
 <?xml version="1.0"?>
@@ -98,12 +98,14 @@ Consultez la [page d'aide](Help_ros2_control).
 
 ### 2. Créer le paquet simplebot_bringup
 
+💻 Créer le paquet :
+
 ```bash
 cd ~/student_ws/src
 ros2 pkg create simplebot_bringup --build-type ament_cmake
 ```
 
-Créer les dossiers `config/`, `launch/`, `rviz/`, puis les installer dans `CMakeLists.txt` :
+💻 Créer les dossiers `config/`, `launch/`, `rviz/`, puis les installer dans `CMakeLists.txt` :
 
 ```cmake
 install(DIRECTORY config launch rviz
@@ -111,7 +113,7 @@ install(DIRECTORY config launch rviz
 )
 ```
 
-Dans `package.xml`, déclarer les dépendances d'exécution :
+💻 Dans `package.xml`, déclarer les dépendances d'exécution :
 
 ```xml
 <exec_depend>simplebot_description</exec_depend>
@@ -127,7 +129,7 @@ Dans `package.xml`, déclarer les dépendances d'exécution :
 
 ### 3. controllers.yaml
 
-Créer `config/controllers.yaml`. La première partie liste les contrôleurs et leur type, la suite
+💻 Créer `config/controllers.yaml`. La première partie liste les contrôleurs et leur type, la suite
 donne les réglages de chacun :
 
 ```yaml
@@ -192,7 +194,7 @@ range_sensor_broadcaster_center:
 
 ### 4. Launch file mockup
 
-Créer `launch/mockup.launch.py`. Il démarre quatre nœuds :
+💻 Créer `launch/mockup.launch.py`. Il démarre quatre nœuds :
 
 | Nœud | Rôle |
 |---|---|
@@ -273,6 +275,8 @@ def generate_launch_description():
 
 ### 5. Compiler et tester
 
+💻 Compiler et lancer :
+
 ```bash
 cd ~/student_ws
 colcon build --packages-select simplebot_description simplebot_bringup
@@ -280,9 +284,9 @@ source install/setup.bash
 ros2 launch simplebot_bringup mockup.launch.py
 ```
 
-Au premier lancement, RViz signale que `simplebot.rviz` n'existe pas. Le configurer (fixed frame `odom`, affichages `RobotModel`, `TF` et `Range`), puis l'enregistrer avec **File > Save Config As** dans `~/student_ws/src/simplebot_bringup/rviz/simplebot.rviz` et recompiler.
+💻 Au premier lancement, RViz signale que `simplebot.rviz` n'existe pas. Le configurer (fixed frame `odom`, affichages `RobotModel`, `TF` et `Range`), puis l'enregistrer avec **File > Save Config As** dans `~/student_ws/src/simplebot_bringup/rviz/simplebot.rviz` et recompiler.
 
-Vérifier l'état du système (terminal séparé) :
+💻 Vérifier l'état du système (terminal séparé) :
 
 ```bash
 # Contrôleurs actifs
@@ -295,6 +299,8 @@ ros2 control list_hardware_interfaces
 📝 Faire une capture. Combien d'interfaces de commande y a-t-il ? Lesquelles ?
 
 ### 6. Injecter des valeurs de test
+
+💻 Injecter des mesures, puis les afficher :
 
 ```bash
 # Fixer gauche=8cm, droit=10cm, centre=6cm
@@ -315,6 +321,8 @@ Résultat attendu dans RViz, vu de dessus :
 
 ### 7. Déplacer le robot virtuellement
 
+💻 Publier une commande de vitesse :
+
 ```bash
 # Avancer tout droit (Ctrl+C pour arrêter)
 ros2 topic pub -r 10 /diff_drive_controller/cmd_vel \
@@ -334,7 +342,7 @@ ros2 topic pub -r 10 /diff_drive_controller/cmd_vel \
 
 Par sécurité, le contrôleur arrête le robot s'il ne reçoit plus de commande pendant 0,5 s. D'où l'option `-r 10`, qui publie la commande 10 fois par seconde pour pas que le robot sacade en s'arrêtant entre chaque message.
 
-Dans RViz, ajouter l'affichage `Odometry` sur le topic `/diff_drive_controller/odom`. Avec une commande qui avance et tourne à la fois, le robot décrit un cercle :
+💻 Dans RViz, ajouter l'affichage `Odometry` sur le topic `/diff_drive_controller/odom`. Avec une commande qui avance et tourne à la fois, le robot décrit un cercle :
 
 ![Odométrie du mockup : 0,1 m/s et 0,5 rad/s pendant quelques secondes](img/tp2_odom.png)
 
@@ -342,13 +350,13 @@ Dans RViz, ajouter l'affichage `Odometry` sur le topic `/diff_drive_controller/o
 
 ### 8. À quoi sert calculate_dynamics ?
 
-Dans `urdf/ros2_control_mockup.urdf.xacro`, passer le paramètre à `false` :
+💻 Dans `urdf/ros2_control_mockup.urdf.xacro`, passer le paramètre à `false` :
 
 ```xml
 <param name="calculate_dynamics">false</param>
 ```
 
-Relancer le mockup, puis faire avancer le robot comme à la section 7 :
+💻 Relancer le mockup, puis faire avancer le robot comme à la section 7 :
 
 ```bash
 ros2 launch simplebot_bringup mockup.launch.py
@@ -356,7 +364,7 @@ ros2 launch simplebot_bringup mockup.launch.py
 
 Pas besoin de recompiler : avec `--symlink-install`, l'URDF modifié est lu au prochain lancement.
 
-Dans un autre terminal, pendant que le robot avance, observer les roues :
+💻 Dans un autre terminal, pendant que le robot avance, observer les roues :
 
 ```bash
 ros2 topic echo /joint_states --field velocity
@@ -366,4 +374,4 @@ ros2 topic echo /joint_states --field position
 📝 Que devient l'odométrie dans RViz ? Que valent la vitesse et la position des roues ?
 `diff_drive_controller` calcule l'odométrie à partir de laquelle des deux ?
 
-Remettre `calculate_dynamics` à `true` pour la suite.
+💻 Remettre `calculate_dynamics` à `true` pour la suite.

@@ -155,6 +155,11 @@ Sur votre propre machine sans Docker, voir [Paquets à installer](Help_apt_insta
 
 ## Consignes de rendu 📤
 
+Dans les énoncés :
+- 💻 : à faire sur l'ordinateur (écrire du code, lancer une commande, manipuler RViz ou Gazebo)
+- 🔧 : manipulation sur le matériel (brancher, câbler, mesurer)
+- 📝 : à rédiger dans le compte-rendu
+
 Chaque TP : reprendre le fichier `.md` du sujet comme compte-rendu avec :
 - extraits de code pertinents et commandes associées
 - impressions d'écran pertinentes

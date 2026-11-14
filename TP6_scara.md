@@ -41,13 +41,13 @@ flowchart LR
 
 ### 1. Tester le poste
 
-Lancer le poste en mode simulé :
+💻 Lancer le poste en mode simulé :
 
 ```bash
 ros2 launch scara_station scara.launch.py
 ```
 
-Dans un autre terminal, appeler le service plusieurs fois :
+💻 Dans un autre terminal, appeler le service plusieurs fois :
 
 ```bash
 ros2 service call /station/load_coin std_srvs/srv/Trigger
@@ -70,7 +70,7 @@ La mission à écrire, pour `ORDERS = ['zone 1', 'zone 2']` :
 
 ![Mission de livraison sur le plateau](img/tp6_mission.png)
 
-Créer `scripts/delivery.py` dans `simplebot_bringup` :
+💻 Créer `scripts/delivery.py` dans `simplebot_bringup` :
 
 ```python
 #!/usr/bin/env python3
@@ -95,7 +95,7 @@ if __name__ == '__main__':
     main()
 ```
 
-Ajouter à `package.xml` et `CMakeLists.txt` de `simplebot_bringup` :
+💻 Ajouter à `package.xml` et `CMakeLists.txt` de `simplebot_bringup` :
 
 ```xml
 <exec_depend>nav2_simple_commander</exec_depend>
@@ -106,7 +106,7 @@ install(PROGRAMS scripts/delivery.py
   DESTINATION lib/${PROJECT_NAME})
 ```
 
-Lancer dans trois terminaux :
+💻 Lancer dans trois terminaux :
 
 ```bash
 ros2 launch simplebot_bringup nav2.launch.py
@@ -116,33 +116,33 @@ ros2 run simplebot_bringup delivery.py --ros-args -p use_sim_time:=true
 
 ### 3. Gérer une rupture de stock
 
-Le poste n'a que quatre pièces. `load_coin()` renvoie `False` quand il n'en a plus : modifier
+💻 Le poste n'a que quatre pièces. `load_coin()` renvoie `False` quand il n'en a plus : modifier
 `delivery.py` pour que le robot rentre alors à la base. Tester avec plus de commandes dans `ORDERS`.
 
 📝 Pourquoi cette décision est-elle dans la mission plutôt que dans le poste ?
 
 ### 4. Changer la commande du bras
 
-L'équipe du poste livre une nouvelle version, où le bras est piloté par MoveIt. Relancer le poste
+💻 L'équipe du poste livre une nouvelle version, où le bras est piloté par MoveIt. Relancer le poste
 avec cette version, sans toucher à votre code :
 
 ```bash
 ros2 launch scara_station scara.launch.py backend:=moveit
 ```
 
-Relancer `delivery.py`.
+💻 Relancer `delivery.py`.
 
 📝 Qu'avez-vous dû changer dans votre mission ? Pourquoi ?
 
 ### 5. Prendre en main MoveIt
 
-Laisser le poste tourner avec `backend:=moveit`, et ouvrir RViz :
+💻 Laisser le poste tourner avec `backend:=moveit`, et ouvrir RViz :
 
 ```bash
 ros2 launch scara_station moveit_rviz.launch.py
 ```
 
-Dans le panneau **MotionPlanning**, déplacer l'effecteur, cliquer sur **Plan**, puis sur **Execute**.
+💻 Dans le panneau **MotionPlanning**, déplacer l'effecteur, cliquer sur **Plan**, puis sur **Execute**.
 
 ![Panneau MotionPlanning et bras SCARA dans RViz](img/tp6_moveit.png)
 
@@ -172,6 +172,10 @@ Si le robot, le plateau et le bras sont disponibles. Le bras est au fond de l'al
 l'avant du robot.
 
 ⚠️ Le bras utilise les mêmes ID Dynamixel (1 et 2) que les roues : il garde son propre adaptateur USB.
+
+🔧 Poser le robot sur la base du plateau, et brancher les adaptateurs du robot et du bras.
+
+💻 Lancer la navigation, le poste réel et la mission :
 
 ```bash
 ros2 launch simplebot_bringup nav2.launch.py use_sim:=false \
