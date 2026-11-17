@@ -160,7 +160,13 @@ Dans les énoncés :
 - 🔧 : manipulation sur le matériel (brancher, câbler, mesurer)
 - 📝 : à rédiger dans le compte-rendu
 
-Chaque TP : reprendre le fichier `.md` du sujet comme compte-rendu avec :
-- extraits de code pertinents et commandes associées
-- impressions d'écran pertinentes
+Le 'repository' doit contenir un fichier `README.md` et l'ensemble des codes. Le compte-rendu peut être soit dans le fichier `README.md`, soit dans des fichiers `.md` accessibles par des liens depuis le fichier README. On y trouvera :
+- screenshots/screenrecords pertinentes et commandes associées pour les questions 💻 (+ éventuellement extraits de code pertinents)
+- photos/vidéos pertinentes  et commandes associées pour les questions 🔧 (+ éventuellement extraits de code pertinents)
 - conclusions en français sur ce que vous avez compris 📝
+
+## Evaluation du TP ⭐
+
+- Implication en TPs et réponse aux questions de compréhension posées individuellement par le prof en scéances. Il est donc important de comprendre ce qui est produit, même si on est aidé par des outils.
+- Evaluation du rendu (qualité du repo de rendu avec les critères mentionnés ci-dessus)
+
