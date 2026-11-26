@@ -47,8 +47,8 @@
     <polyline points="380,305 480,305 560,295" fill="none" stroke="#2e8b3d" stroke-width="2"/>
     <polyline points="380,335 480,335 560,356" fill="none" stroke="#2e8b3d" stroke-width="2"/>
     <text x="400" y="269" fill="#2e8b3d">GPIO 36</text>
-    <text x="400" y="299" fill="#2e8b3d">GPIO 39</text>
-    <text x="400" y="329" fill="#2e8b3d">GPIO 34</text>
+    <text x="400" y="299" fill="#2e8b3d">GPIO 33</text>
+    <text x="400" y="329" fill="#2e8b3d">GPIO 32</text>
   </g>
   <rect x="560" y="215" width="160" height="38" rx="6" fill="#eaf6ec" stroke="#2e8b3d" stroke-width="2"/>
   <text x="640" y="239" text-anchor="middle">Sharp gauche</text>
