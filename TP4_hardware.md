@@ -7,6 +7,52 @@ configuration ne changent pas : seul le bloc `ros2_control` de l'URDF est nouvea
 
 ---
 
+## Avant de commencer : mettre à jour les outils
+
+Le sujet et le script de lancement ont évolué : flash de l'ESP32, accès aux ports série depuis le
+conteneur, nouveau plugin des capteurs. Ces étapes ne modifient pas votre travail.
+
+💻 **1. Sauvegarder votre travail**, sur l'hôte (pas dans le conteneur) :
+
+```bash
+cd ~/student_ws/src
+git add -A
+git commit -m "Fin du TP3"
+git push
+```
+
+💻 **2. Mettre à jour le sujet**, toujours sur l'hôte, dans `src/` :
+
+```bash
+git subtree pull --prefix=AISR https://github.com/m0rph03nix/AISR.git master --squash
+git push
+```
+
+Git fusionne la nouvelle version du sujet avec votre dépôt, sans toucher à vos paquets. En cas de
+conflit (seulement si vous avez modifié des fichiers de `src/AISR/`), `git merge --abort` remet tout
+comme avant : demandez alors à l'enseignant.
+
+💻 **3. Remplacer le script de lancement**, sur l'hôte :
+
+```bash
+cd ~/student_ws
+curl -fsSL -o run_tp.sh https://gitlab.com/cpelyon/rob_ressources/cpe_tps_robotique.docker/-/raw/main/run_tp.sh
+chmod +x run_tp.sh
+```
+
+💻 **4. Relancer le conteneur** : fermer tous ses terminaux, brancher l'U2D2 et l'ESP32 en USB, puis
+`./run_tp.sh`. Le script affiche les ports série transmis au conteneur.
+
+💻 **5. Recompiler**, dans le conteneur : le plugin des capteurs a changé.
+
+```bash
+cd ~/student_ws
+colcon build --symlink-install
+source install/setup.bash
+```
+
+---
+
 ## Deux montages possibles
 
 Selon le matériel disponible dans votre salle, vous travaillerez sur l'un de ces montages. La chaîne
@@ -30,9 +76,11 @@ de roue.
 |---|---|---|
 | Dynamixel AX-12A | 2 | IDs 1 (gauche) et 2 (droit), baudrate 1000000 |
 | Convertisseur USB-Série Dynamixel | 1 | U2D2 ou équivalent |
-| ESP32 TTGO T-Display V1.1 | 1 | Flash avec sketch `sharp_multi_sensor.ino` |
+| ESP32 TTGO T-Display V1.1 | 1 | Flashée avec le sketch `sharp_multi_sensor.ino` |
 | Sharp GP2Y0A51SK0F | 3 | Alimenté en 5 V, condensateur d'au moins 10 µF près de chaque capteur |
 | Alimentation 12V | 1 | Pour les Dynamixel |
+
+💻 Flasher l'ESP32 avec `sharp_multi_sensor.ino` : suivre [Flasher l'ESP32](Help_flash_esp32).
 
 🔧 Câbler les moteurs et les capteurs selon ce schéma :
 
@@ -128,18 +176,16 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-### 3. Permissions port série
+### 3. Ports série
 
-💻 Donner à votre utilisateur l'accès aux ports série :
+🔧 Brancher l'U2D2 et l'ESP32 en USB **avant** de lancer le conteneur : seuls les ports branchés au
+lancement sont visibles dedans. Après un nouveau branchement, fermer tous les terminaux du conteneur et
+relancer `./run_tp.sh`.
 
-```bash
-sudo usermod -aG dialout $USER
-# Se déconnecter et reconnecter
-```
+Sous Windows, relier d'abord chaque port USB à WSL avec `usbipd` : voir
+[Flasher l'ESP32](Help_flash_esp32), étape 1.
 
-🔧 Brancher l'U2D2 et l'ESP32 en USB.
-
-💻 Vérifier les ports disponibles :
+💻 Dans le conteneur, vérifier les ports disponibles :
 
 ```bash
 ls /dev/ttyUSB* /dev/ttyACM*
@@ -265,7 +311,8 @@ ros2 topic echo /range_sensor_broadcaster_center/range
 
 🔧 Le firmware convertit la tension du capteur en distance avec `d = CAL_K / V^CAL_P`. Les valeurs de
 `CAL_K` et `CAL_P` dans `sharp_multi_sensor.ino` sont approximatives. Pour chaque capteur, relever la
-tension à 3, 5, 8, 10, 12 et 15 cm d'un obstacle plat, puis recalculer les deux constantes.
+tension à 3, 5, 8, 10, 12 et 15 cm d'un obstacle plat, puis recalculer les deux constantes. Les reporter dans le sketch et le
+reflasher ([Flasher l'ESP32](Help_flash_esp32), section « Après une calibration »).
 
 📝 Tracer la mesure et le modèle. Quelle est l'erreur à 5 cm et à 15 cm ? Que lit le capteur à
 moins de 2 cm, et pourquoi cette plage est-elle dangereuse ?

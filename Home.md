@@ -82,6 +82,7 @@ Le plateau des TP5 et TP6 : un mini-entrepôt de 1,56 × 1,18 m, avec un poste d
 
 - [Comprendre ros2_control](Help_ros2_control)
 - [Paquets à installer](Help_apt_install)
+- [Flasher l'ESP32](Help_flash_esp32)
 
 ---
 
