@@ -25,11 +25,13 @@ git push
 
 ```bash
 git subtree pull --prefix=AISR https://github.com/m0rph03nix/AISR.git master --squash
+git subtree pull --prefix=dynamixel_hardware https://github.com/m0rph03nix/dynamixel_hardware.git jazzy --squash
 git push
 ```
 
-Git fusionne la nouvelle version du sujet avec votre dépôt, sans toucher à vos paquets. En cas de
-conflit (seulement si vous avez modifié des fichiers de `src/AISR/`), `git merge --abort` remet tout
+Git fusionne la nouvelle version du sujet et du plugin Dynamixel avec votre dépôt, sans toucher à
+vos paquets. En cas de conflit (seulement si vous avez modifié des fichiers de `src/AISR/` ou de
+`src/dynamixel_hardware/`), `git merge --abort` remet tout
 comme avant : demandez alors à l'enseignant.
 
 💻 **3. Remplacer le script de lancement**, sur l'hôte :
@@ -43,7 +45,7 @@ chmod +x run_tp.sh
 💻 **4. Relancer le conteneur** : fermer tous ses terminaux, brancher l'U2D2 et l'ESP32 en USB, puis
 `./run_tp.sh`. Le script affiche les ports série transmis au conteneur.
 
-💻 **5. Recompiler**, dans le conteneur : le plugin des capteurs a changé.
+💻 **5. Recompiler**, dans le conteneur : les plugins des capteurs et des moteurs ont changé.
 
 ```bash
 cd ~/student_ws
@@ -137,6 +139,10 @@ Sur le robot complet, les pièces imprimées tiennent les moteurs et les capteur
 
 Le moteur droit est monté à l'envers du gauche : sans `invert`, sa roue tournerait en arrière.
 `invert` inverse ce moteur dans le plugin, et le contrôleur n'a pas à s'en occuper.
+
+De la même façon, le plugin asservit la vitesse des roues : en mode roue, l'AX-12A règle une
+puissance et non une vitesse, et son capteur ne mesure la position que sur 300° d'un tour. Le
+contrôleur envoie une vitesse, le plugin la fait respecter.
 
 💻 **Les trois capteurs**, qui arrivent par un seul port série, à ajouter à la suite dans le même
 fichier :
