@@ -251,7 +251,7 @@ from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import (Command, FindExecutable, LaunchConfiguration,
-                                  PathJoinSubstitution)
+                                  PathJoinSubstitution, PythonExpression)
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
@@ -271,11 +271,14 @@ def generate_launch_description():
         " hardware_type:=gazebo",
     ])
 
+    # gui:=false lance Gazebo sans fenêtre (-s), pour les PC peu puissants
+    gz_options = PythonExpression(["'-r ' if '", LaunchConfiguration("gui"), "' == 'true' else '-s -r '"])
+
     gz_sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(PathJoinSubstitution([
             FindPackageShare("ros_gz_sim"), "launch", "gz_sim.launch.py"
         ])),
-        launch_arguments={"gz_args": ["-r ", LaunchConfiguration("world")]}.items(),
+        launch_arguments={"gz_args": [gz_options, LaunchConfiguration("world")]}.items(),
     )
 
     robot_state_publisher = Node(
@@ -340,6 +343,7 @@ def generate_launch_description():
         DeclareLaunchArgument(
             "world", default_value=os.path.join(pkg_bringup, "worlds", "simplebot_world.sdf")),
         DeclareLaunchArgument("rviz", default_value="true"),
+        DeclareLaunchArgument("gui", default_value="true"),
         DeclareLaunchArgument(
             "force_mesa_egl", default_value="false",
             description="true sur les portables Optimus si Gazebo ne démarre pas"),
@@ -373,6 +377,8 @@ ros2 launch simplebot_bringup gazebo.launch.py
 ```
 
 Si Gazebo ne démarre pas sur un portable à deux cartes graphiques (NVIDIA et Intel), ajouter `force_mesa_egl:=true`.
+Sur un PC peu puissant, `gui:=false` lance Gazebo sans sa fenêtre : la simulation tourne, et le robot
+se suit dans RViz.
 
 💻 Vérifier que les contrôleurs sont actifs :
 

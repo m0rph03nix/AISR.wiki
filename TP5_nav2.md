@@ -135,6 +135,11 @@ source install/setup.bash
 ros2 launch simplebot_bringup nav2.launch.py
 ```
 
+Sur un PC peu puissant, ajouter `gui:=false` pour lancer Gazebo sans sa fenêtre. Votre
+`gazebo.launch.py` doit alors avoir l'argument `gui`, ajouté depuis le TP3 : reprendre les
+lignes qui le concernent dans le code du [TP3](TP3_gazebo) : `PythonExpression`, `gz_options`
+et `DeclareLaunchArgument("gui", ...)`.
+
 ### 3. Vérifier la chaîne
 
 💻 Attendre que le terminal affiche `Managed nodes are active` : Nav2 est prêt. Vérifier ensuite :
