@@ -11,7 +11,7 @@ expose une interface, ici un seul service.
 |---|---|---|
 | `/station/load_coin` | `std_srvs/Trigger` | Pose la pièce suivante dans le godet, `success` indique si tout s'est bien passé |
 
-Il y a un seul bras par salle. Le mode simulé du poste vous permet de travailler sans lui.
+Il n'y aura pas forcement de bras dans la salle. Le mode simulé du poste vous permet de travailler sans lui.
 
 ⚠️ En mode simulé, le bras n'est pas dans Gazebo et aucune pièce n'est réellement transportée : les
 pièces sont une simple liste de positions, et le poste répond même si le robot n'est pas sous le bras.
@@ -141,6 +141,10 @@ ros2 launch scara_station scara.launch.py backend:=moveit
 ```bash
 ros2 launch scara_station moveit_rviz.launch.py
 ```
+
+ℹ️ Deux messages en rouge sont normaux : `No 3D sensor plugin(s) defined for octomap updates` côté
+poste, et `Action server: /recognize_objects not available` côté RViz. Ce poste n'utilise ni caméra
+3D ni reconnaissance d'objets.
 
 💻 Dans le panneau **MotionPlanning**, déplacer l'effecteur, cliquer sur **Plan**, puis sur **Execute**.
 
