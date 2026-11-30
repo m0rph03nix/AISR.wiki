@@ -8,7 +8,17 @@ L'objectif est de comprendre comment brancher une pile de navigation complète s
 
 ## Prérequis
 
-TP3 fonctionnel.
+TP4 terminé. Sauvegarder votre travail et mettre à jour le sujet, sur l'hôte (pas dans le conteneur) :
+
+```bash
+cd ~/student_ws/src
+git add -A
+git commit -m "Fin du TP4"
+git subtree pull --prefix=AISR https://github.com/m0rph03nix/AISR.git master --squash
+git push
+```
+
+Puis, dans le conteneur, recompiler : `colcon build --symlink-install`.
 
 Le paquet `simplebot_warehouse` fournit le plateau : la carte, le monde Gazebo, les paramètres Nav2 et
 le nœud `range_to_laserscan.py`. Les stations, en mètres dans le repère `map` :
