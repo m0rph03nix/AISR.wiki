@@ -172,8 +172,16 @@ de la costmap autour des murs, que le planificateur évite.
 
 ## Questions 📝
 
-📝 Lancer `ros2 run tf2_tools view_frames` pendant la navigation. Qui publie `map → odom` ? Et
-`odom → base_footprint` ?
+📝 Pendant la navigation, lancer `rqt_graph`. Veillez à choisir **Nodes/Topics (all)** et décocher **tf** dans
+  **Hide** : sinon, `/tf` n'apparaît pas.
+
+  - Quels nœuds publient sur `/tf` ?
+  - Pour chacun, chercher dans sa documentation quelle transformation il publie, et quel paramètre l'active.
+  - Lancer `ros2 run tf2_tools view_frames` et ouvrir le PDF.
+  - A partir de toutes ces informations, qui publie `map → odom` et qui publie `odom → base_footprint` ? :warning: Attention, on parle de la TF odom et non du topic odom
+
+
+
 
 📝 Nav2 a-t-il besoin de savoir que le robot est simulé ? Quels topics utilise-t-il pour se déplacer ?
 
